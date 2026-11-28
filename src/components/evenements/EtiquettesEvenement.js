@@ -1,14 +1,14 @@
 import styles from "./Evenements.module.css";
 
-// Catégorie d'un événement (Masterclass, Rencontre…), et la mention
-// « Annulé » le cas échéant, partagées par tous les composants d'événement.
+// La mention « Annulé » d'un événement, partagée par tous les composants
+// d'événement. (Pas de catégorie : le cadrage ne distingue pas de types
+// d'événements.)
 export default function EtiquettesEvenement({ evenement }) {
-  if (!evenement.categorie && !evenement.annule) return null;
+  if (!evenement.annule) return null;
 
   return (
     <p className={styles.etiquettes}>
-      {evenement.annule && <span className={`annotation ${styles.annule}`}>Annulé</span>}
-      {evenement.categorie && <span className="annotation">{evenement.categorie}</span>}
+      <span className={`annotation ${styles.annule}`}>Annulé</span>
     </p>
   );
 }

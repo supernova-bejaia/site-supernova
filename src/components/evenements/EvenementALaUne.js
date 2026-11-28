@@ -14,7 +14,6 @@ export default function EvenementALaUne({ evenement }) {
     <article className={styles.aLaUne} aria-labelledby={`titre-${evenement.id}`}>
       <Visuel
         image={evenement.couverture}
-        texte={evenement.categorie}
         sizes="(min-width: 900px) 58vw, 100vw"
         priority
         className={styles.visuelUne}

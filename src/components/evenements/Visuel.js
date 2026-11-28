@@ -9,7 +9,7 @@ import styles from "./Evenements.module.css";
 //
 // image  : { src, alt } — facultatif
 // sizes  : largeur occupée à l'écran, pour charger la bonne taille d'image
-// texte  : mot affiché sur le visuel de remplacement (ex. la catégorie)
+// texte  : mot affiché sur le visuel de remplacement (facultatif)
 export default function Visuel({ image, sizes, texte, priority = false, className = "" }) {
   if (!image) {
     return (

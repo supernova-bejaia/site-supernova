@@ -35,7 +35,6 @@ export default function EvenementAVenir({ evenement }) {
 
       <Visuel
         image={evenement.couverture}
-        texte={evenement.categorie}
         sizes="260px"
         className={styles.vignetteAgenda}
       />
