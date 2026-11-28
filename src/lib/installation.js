@@ -1,12 +1,12 @@
 "use client";
 
-// Proposition d'installation de l'application « Contacts Supernova ».
+// Proposition d'installation de l'application « Espace équipe ».
 //
 // Chrome (Android) annonce qu'une application est installable par
 // l'événement « beforeinstallprompt », souvent dès le chargement de la page,
-// avant même l'affichage du bandeau. On le capte donc ici, au plus tôt
+// avant même l'affichage du bouton. On le capte donc ici, au plus tôt
 // (ce fichier est chargé par toutes les pages de l'espace équipe), et on le
-// garde pour le bandeau d'installation.
+// garde pour le bouton d'installation du tableau de bord.
 
 let invitation = null;
 const abonnes = new Set();

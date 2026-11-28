@@ -8,6 +8,7 @@ import TableauInscriptions from "@/components/admin/TableauInscriptions";
 import Repartition from "@/components/admin/Repartition";
 import styles from "./admin.module.css";
 import contactsStyles from "@/components/contacts/Contacts.module.css";
+import BoutonInstallation from "@/components/admin/BoutonInstallation";
 
 export const metadata = {
   title: "Tableau de bord — Espace équipe",
@@ -145,6 +146,7 @@ function Entete({ email, saison }) {
             Écrire un article
           </Link>
         </nav>
+        <BoutonInstallation />
       </div>
     </header>
   );

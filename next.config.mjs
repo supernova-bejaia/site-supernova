@@ -35,7 +35,7 @@ const nextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: entetesSecurite },
-      // Service worker de l'application Contacts : toujours revérifié, pour
+      // Service worker de l'application Espace équipe : toujours revérifié, pour
       // qu'une nouvelle version soit prise en compte tout de suite.
       { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }] },
     ];

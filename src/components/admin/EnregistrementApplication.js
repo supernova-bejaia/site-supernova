@@ -5,7 +5,7 @@ import { useEffect } from "react";
 // tôt la proposition d'installation du navigateur.
 import "@/lib/installation";
 
-// Enregistre le service worker de l'application « Contacts Supernova »
+// Enregistre le service worker de l'application « Espace équipe »
 // (public/sw.js), sur toutes les pages de l'espace équipe. Il ne met rien
 // en cache : il permet seulement au navigateur de proposer l'installation.
 //
@@ -13,7 +13,7 @@ import "@/lib/installation";
 export default function EnregistrementApplication() {
   useEffect(() => {
     if (!("serviceWorker" in navigator)) return;
-    navigator.serviceWorker.register("/sw.js", { scope: "/admin/" }).catch((erreur) => {
+    navigator.serviceWorker.register("/sw.js", { scope: "/admin" }).catch((erreur) => {
       console.error("Enregistrement de l'application impossible :", erreur.message);
     });
   }, []);

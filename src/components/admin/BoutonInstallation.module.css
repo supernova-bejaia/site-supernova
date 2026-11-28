@@ -1,0 +1,27 @@
+/* Bouton « Installer l'application » du tableau de bord. */
+
+.installation {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.installation :global(.bouton) {
+  min-height: 44px;
+  padding: 0 20px;
+  font-size: 0.78rem;
+}
+
+/* Les gestes à faire sur iPhone. */
+.aide {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 360px;
+  padding: 12px 14px 12px 32px;
+  border: 1px solid var(--trait);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--texte-doux);
+  font-size: 0.9rem;
+}

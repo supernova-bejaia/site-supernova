@@ -4,17 +4,17 @@ import NavigationEquipe from "@/components/admin/NavigationEquipe";
 
 // Espace équipe : jamais indexé par les moteurs de recherche.
 //
-// « manifest » et « appleWebApp » : ajouté à l'écran d'accueil d'un
-// téléphone, l'espace équipe devient une application « Contacts
-// Supernova », qui s'ouvre en plein écran directement sur le carnet
-// (public/carnet/manifest.webmanifest). Pas de mode hors ligne.
+// « manifest » et « appleWebApp » : installé (bouton du tableau de bord),
+// l'espace équipe devient une application « Supernova », qui s'ouvre en
+// plein écran sur le tableau de bord (public/carnet/manifest.webmanifest).
+// Pas de mode hors ligne.
 export const metadata = {
   title: "Espace équipe",
   robots: { index: false, follow: false },
   manifest: "/carnet/manifest.webmanifest",
   appleWebApp: {
     capable: true,
-    title: "Contacts",
+    title: "Supernova",
     statusBarStyle: "black",
   },
 };

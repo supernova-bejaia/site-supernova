@@ -1,4 +1,4 @@
-// Service worker de l'application « Contacts Supernova » (espace équipe).
+// Service worker de l'application « Supernova — Espace équipe ».
 //
 // Son seul rôle : permettre aux navigateurs (Chrome sur Android, surtout)
 // de reconnaître l'espace équipe comme une application installable, et
@@ -9,7 +9,7 @@
 // gardée sur le téléphone, et on ne voit jamais une version périmée.
 // Conséquence : pas de mode hors ligne.
 //
-// Il est enregistré avec la portée /admin/ : le site public n'est pas
+// Il est enregistré avec la portée /admin : le site public n'est pas
 // concerné.
 
 self.addEventListener("install", () => {
