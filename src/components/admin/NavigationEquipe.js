@@ -17,15 +17,15 @@ import styles from "./NavigationEquipe.module.css";
 // prefetch={false} : ces pages dépendent de la session ; le navigateur ne
 // les charge pas à l'avance et n'en garde donc pas de version périmée.
 const PAGES = [
-  { href: "/admin", libelle: "Accueil" },
-  { href: "/admin/contacts", libelle: "Contacts" },
+  { href: "/admin/mon-compte", libelle: "Mon compte" },
+  { href: "/admin", libelle: "Tableau de bord" },
   { href: "/admin/evenements", libelle: "Événements" },
-  { href: "/admin/articles", libelle: "Articles" },
   { href: "/admin/equipe", libelle: "Équipe" },
+  { href: "/admin/contacts", libelle: "Contacts" },
+  { href: "/admin/articles", libelle: "Articles" },
   // L'annuaire (Noyau et Orbite) : Head of et plus.
   { href: "/admin/personnes", libelle: "Annuaire", niveauMin: 2 },
   { href: "/admin/ressources", libelle: "Ressources utiles" },
-  { href: "/admin/mon-compte", libelle: "Mon compte" },
 ];
 
 // profil : le compte connecté (prénom, fonctions…), lu sur le serveur par

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import Apparition from "@/components/mouvement/Apparition";
+import DecorAnime from "@/components/mouvement/DecorAnime";
 import EmblemeOrbite from "@/components/emblemes/EmblemeOrbite";
 import { RESEAUX } from "@/lib/site";
 import styles from "./page.module.css";
@@ -162,7 +163,7 @@ export default function PageAccueil() {
     <>
       {/* ---------- 01 — Ouverture ---------- */}
       <section className={styles.ouverture} aria-labelledby="titre-accueil">
-        <div className={styles.decorOuverture} aria-hidden="true">
+        <DecorAnime className={styles.decorOuverture}>
           <span className={styles.halo} />
           <Image
             src="/marque/comete.png"
@@ -172,7 +173,7 @@ export default function PageAccueil() {
             priority
             className={styles.cometeOuverture}
           />
-        </div>
+        </DecorAnime>
 
         <div className={`conteneur ${styles.contenuOuverture}`}>
           <p className={`annotation ${styles.entree}`}>

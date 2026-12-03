@@ -15,10 +15,10 @@ import styles from "./admin.module.css";
 import accueil from "./Accueil.module.css";
 
 export const metadata = {
-  title: "Accueil — Espace équipe",
+  title: "Tableau de bord — Espace équipe",
 };
 
-// Accueil de l'espace équipe, propre à chaque membre du Noyau.
+// Tableau de bord de l'espace équipe, propre à chaque membre du Noyau.
 //
 // Peu de choses à l'écran, dans l'ordre où on en a besoin :
 //   1. les actions fréquentes (ajouter un contact, créer un brouillon) ;
@@ -58,7 +58,7 @@ async function Accueil() {
       <header className={styles.entete}>
         <div className={styles.titres}>
           <p className="annotation">{profil ? titrePrincipal(profil) : "Espace équipe"}</p>
-          <h1 className={styles.titre}>{profil ? `Bonjour ${profil.prenom}` : "Accueil"}</h1>
+          <h1 className={styles.titre}>{profil ? `Bonjour ${profil.prenom}` : "Tableau de bord"}</h1>
         </div>
         <BoutonInstallation />
       </header>

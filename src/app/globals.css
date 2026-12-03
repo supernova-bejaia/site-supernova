@@ -385,7 +385,8 @@ html[data-arriere-plan="true"] body * {
 /* Sans JavaScript, personne ne signalerait que le décor est à l'écran :
    la pause ne s'applique donc que si les scripts fonctionnent. */
 @media (scripting: enabled) {
-  .decor-anime[data-ecran="false"] {
+  .decor-anime[data-ecran="false"],
+  .decor-anime[data-ecran="false"] * {
     animation-play-state: paused;
   }
 }

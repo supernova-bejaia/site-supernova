@@ -1,5 +1,6 @@
 import OrbiteForm from "@/components/rejoindre/OrbiteForm";
 import Apparition from "@/components/mouvement/Apparition";
+import DecorAnime from "@/components/mouvement/DecorAnime";
 import EmblemeOrbite from "@/components/emblemes/EmblemeOrbite";
 import EmblemeNoyau from "@/components/emblemes/EmblemeNoyau";
 import { getCentresInteret } from "@/services/centres-interet";
@@ -23,9 +24,9 @@ export default async function PageRejoindre() {
     <>
       {/* ---------- Ouverture ---------- */}
       <header className={`conteneur ${styles.ouverture}`}>
-        <div className={styles.emblemeOuverture} aria-hidden="true">
+        <DecorAnime className={styles.emblemeOuverture}>
           <EmblemeOrbite />
-        </div>
+        </DecorAnime>
         <div className={styles.texteOuverture}>
           <p className={`annotation ${styles.entree}`}>Deux parcours</p>
           <h1 className={`titre-ouverture ${styles.entree}`}>
