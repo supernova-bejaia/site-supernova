@@ -10,8 +10,9 @@ import styles from "./NavigationEquipe.module.css";
 // En-tête de l'espace équipe, en haut de toutes ses pages (sauf la
 // connexion). Il remplace le menu du site public, qui n'apparaît pas ici :
 // on sait toujours qu'on est dans l'espace équipe, on peut toujours revenir
-// à l'accueil de l'espace ou à l'un des outils, retourner au site public et
-// se déconnecter.
+// à l'accueil de l'espace ou à l'un des outils, et se déconnecter.
+// Les liens utiles de l'association (site, Drive, Instagram…) sont dans
+// « Ressources utiles » : on les ouvre sans quitter l'espace équipe.
 //
 // prefetch={false} : ces pages dépendent de la session ; le navigateur ne
 // les charge pas à l'avance et n'en garde donc pas de version périmée.
@@ -23,6 +24,7 @@ const PAGES = [
   { href: "/admin/equipe", libelle: "Équipe" },
   // L'annuaire (Noyau et Orbite) : Head of et plus.
   { href: "/admin/personnes", libelle: "Annuaire", niveauMin: 2 },
+  { href: "/admin/ressources", libelle: "Ressources utiles" },
   { href: "/admin/mon-compte", libelle: "Mon compte" },
 ];
 
@@ -46,9 +48,6 @@ export default function NavigationEquipe({ profil }) {
         </Link>
 
         <div className={styles.actions}>
-          <Link href="/" className={styles.retour}>
-            <span aria-hidden="true">←</span> Retour au site
-          </Link>
           <form action={seDeconnecter}>
             <button type="submit" className={styles.deconnexion}>
               Se déconnecter

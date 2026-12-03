@@ -1,0 +1,229 @@
+/* Ressources utiles — même style que le carnet, pensé pour le téléphone :
+   grandes zones à toucher, texte de 16 px dans les champs. */
+
+.contenu {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  max-width: 640px;
+}
+
+.notification {
+  padding: 14px 16px;
+  border: 1px solid var(--trait-rouge);
+  border-radius: 12px;
+  color: var(--texte-doux);
+}
+
+.vide {
+  padding: 24px 0;
+  color: var(--texte-doux);
+}
+
+/* ---------- Liste des liens ---------- */
+
+.groupe {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.titreGroupe {
+  color: var(--texte-discret);
+  font-family: var(--police-annotation), system-ui, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.liste {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ressource {
+  border: 1px solid var(--trait);
+  border-radius: 14px;
+  background: var(--surface);
+  transition: border-color var(--duree-courte) ease;
+}
+
+.ressource:hover,
+.ressource:focus-within {
+  border-color: var(--rouge);
+}
+
+.lien {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 56px;
+  padding: 12px 16px;
+  color: var(--blanc);
+  overflow-wrap: anywhere;
+}
+
+.titre {
+  font-weight: 700;
+  font-size: 1.02rem;
+}
+
+.description {
+  color: var(--texte-doux);
+  font-size: 0.9rem;
+}
+
+.domaine {
+  color: var(--rouge);
+  font-family: var(--police-annotation), system-ui, sans-serif;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* Texte lu par les lecteurs d'écran seulement. */
+.masque {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- Gestion (direction) ---------- */
+
+.gestion {
+  border-top: 1px dashed var(--trait);
+}
+
+.gestion summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  color: var(--texte-discret);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.gestion[open] summary {
+  color: var(--blanc);
+}
+
+.gestionContenu {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 4px 16px 16px;
+}
+
+.ajout {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  border: 1px dashed var(--trait);
+  border-radius: 14px;
+}
+
+.formulaire {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.champ {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.libelle {
+  color: var(--blanc);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.aide {
+  color: var(--texte-discret);
+  font-size: 0.82rem;
+}
+
+.champ input,
+.champ select,
+.champ textarea {
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 14px;
+  border: 1px solid var(--trait);
+  border-radius: 12px;
+  background: var(--surface-champ);
+  color: var(--blanc);
+  font: inherit;
+  font-size: 1rem;
+  color-scheme: dark;
+}
+
+.champ textarea {
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.champ input:focus,
+.champ select:focus,
+.champ textarea:focus {
+  outline: none;
+  border-color: var(--rouge);
+  box-shadow: 0 0 0 3px rgba(231, 14, 23, 0.25);
+}
+
+.enregistrer {
+  min-height: 52px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--rouge);
+  color: #ffffff;
+  font: inherit;
+  font-family: var(--police-annotation), system-ui, sans-serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: filter var(--duree-courte) ease;
+}
+
+.enregistrer:hover {
+  filter: brightness(1.12);
+}
+
+.supprimer {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--texte-discret);
+  font: inherit;
+  font-size: 0.88rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.supprimer:hover {
+  color: var(--erreur);
+}
+
+.enregistrer:focus-visible,
+.supprimer:focus-visible {
+  outline: 2px solid var(--blanc);
+  outline-offset: 2px;
+}
