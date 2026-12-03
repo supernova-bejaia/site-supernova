@@ -1,0 +1,361 @@
+/* Rubrique Équipe : liste et fiche d'un membre.
+   Peu d'éléments, des lignes hautes pour le pouce, et les actions de la
+   direction en discret jusqu'à ce qu'on les ouvre. */
+
+/* ---------- Liste ---------- */
+
+.liste {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-bottom: 40px;
+}
+
+/* Pastilles de filtre : une seule ligne qui défile sur téléphone. */
+.pastilles {
+  display: flex;
+  gap: 8px;
+  margin: 0 calc(var(--marge) * -1);
+  padding: 2px var(--marge);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.pastilles::-webkit-scrollbar {
+  display: none;
+}
+
+.pastille {
+  flex-shrink: 0;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--trait);
+  border-radius: 999px;
+  background: none;
+  color: var(--texte-doux);
+  font: inherit;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: color var(--duree-courte) ease, border-color var(--duree-courte) ease;
+}
+
+.pastille:hover {
+  color: var(--blanc);
+}
+
+.pastille[aria-pressed="true"] {
+  border-color: var(--rouge);
+  background: rgba(231, 14, 23, 0.14);
+  color: var(--blanc);
+  font-weight: 700;
+}
+
+.compte {
+  color: var(--texte-discret);
+  font-size: 0.85rem;
+}
+
+.vide {
+  color: var(--texte-doux);
+}
+
+.lignes,
+.carte {
+  display: flex;
+  flex-direction: column;
+  list-style: none;
+  border: 1px solid var(--trait);
+  border-radius: 16px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.lignes li + li,
+.carte > * + * {
+  border-top: 1px solid var(--trait);
+}
+
+.ligne {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "nom fleche"
+    "infos fleche";
+  align-items: center;
+  gap: 4px 12px;
+  min-height: 64px;
+  padding: 12px 16px;
+  transition: background-color var(--duree-courte) ease;
+}
+
+.ligne:hover,
+.ligne:focus-visible {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.nom {
+  grid-area: nom;
+  font-weight: 700;
+}
+
+.infos {
+  grid-area: infos;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  color: var(--texte-doux);
+  font-size: 0.86rem;
+}
+
+.badge {
+  padding: 2px 8px;
+  border: 1px solid var(--trait);
+  border-radius: 6px;
+  color: var(--texte-doux);
+  font-size: 0.76rem;
+}
+
+/* Head of : contour rouge ; direction : fond rouge. */
+.badge[data-niveau="2"] {
+  border-color: var(--rouge);
+  color: var(--blanc);
+}
+
+.badge[data-niveau="3"] {
+  border-color: var(--rouge);
+  background: var(--rouge);
+  color: var(--blanc);
+}
+
+.fleche {
+  grid-area: fleche;
+  color: var(--texte-discret);
+}
+
+/* ---------- Fiche ---------- */
+
+.fiche {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 40px;
+}
+
+.fondateur {
+  color: var(--rouge);
+  font-family: var(--police-annotation), system-ui, sans-serif;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.note {
+  padding: 12px 14px;
+  border: 1px solid var(--trait);
+  border-radius: 12px;
+  color: var(--texte-doux);
+  font-size: 0.92rem;
+}
+
+.bloc {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 16px;
+}
+
+.titreBloc {
+  color: var(--texte-discret);
+  font-family: var(--police-annotation), system-ui, sans-serif;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.element {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  min-height: 56px;
+  padding: 10px 16px;
+}
+
+.elementTexte {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.depuis {
+  color: var(--texte-doux);
+  font-size: 0.86rem;
+}
+
+/* ---------- Actions de la direction ---------- */
+
+.action {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.boutonDiscret {
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--texte-doux);
+  font: inherit;
+  font-size: 0.9rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.boutonDiscret:hover {
+  color: var(--blanc);
+}
+
+.ligneAction {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.ligneAction :global(.bouton),
+.boutons :global(.bouton) {
+  min-height: 44px;
+  padding: 0 20px;
+  font-size: 0.8rem;
+}
+
+.select,
+.zoneTexte {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--trait);
+  border-radius: 10px;
+  background: var(--surface-champ);
+  color: var(--blanc);
+  font: inherit;
+}
+
+.select {
+  flex: 1;
+  min-width: 0;
+}
+
+.zoneTexte {
+  width: 100%;
+  resize: vertical;
+}
+
+.select:focus,
+.zoneTexte:focus {
+  outline: none;
+  border-color: var(--rouge);
+}
+
+.confirmation {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  padding: 4px 0;
+}
+
+.libelle {
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.aide {
+  color: var(--texte-doux);
+  font-size: 0.86rem;
+}
+
+.message {
+  color: var(--erreur);
+  font-size: 0.9rem;
+}
+
+.boutons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.ligneAction .libelle {
+  width: 100%;
+}
+
+/* Coordonnées : deux gros boutons (appeler, écrire), faciles au pouce. */
+.coordonnees {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+}
+
+@media (min-width: 640px) {
+  .coordonnees {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.boutonCoordonnee {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 56px;
+  padding: 10px 14px;
+  border: 1px solid var(--rouge);
+  border-radius: 12px;
+  background: rgba(231, 14, 23, 0.1);
+  color: var(--blanc);
+  overflow-wrap: anywhere;
+  transition: background-color var(--duree-courte) ease;
+}
+
+.boutonCoordonnee:hover,
+.boutonCoordonnee:focus-visible {
+  background: rgba(231, 14, 23, 0.22);
+}
+
+.typeCoordonnee {
+  color: var(--rouge);
+  font-family: var(--police-annotation), system-ui, sans-serif;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* ---------- Historique, replié ---------- */
+
+.historique {
+  margin-top: 16px;
+  color: var(--texte-doux);
+  font-size: 0.92rem;
+}
+
+.historique summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.historique ul {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-left: 18px;
+}

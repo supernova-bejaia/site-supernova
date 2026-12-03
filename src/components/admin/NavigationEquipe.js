@@ -20,6 +20,9 @@ const PAGES = [
   { href: "/admin/contacts", libelle: "Contacts" },
   { href: "/admin/evenements", libelle: "Événements" },
   { href: "/admin/articles", libelle: "Articles" },
+  { href: "/admin/equipe", libelle: "Équipe" },
+  // L'annuaire (Noyau et Orbite) : Head of et plus.
+  { href: "/admin/personnes", libelle: "Annuaire", niveauMin: 2 },
   { href: "/admin/mon-compte", libelle: "Mon compte" },
 ];
 
@@ -55,7 +58,7 @@ export default function NavigationEquipe({ profil }) {
 
         <nav className={styles.navigation} aria-label="Espace équipe">
           <ul className={styles.liens}>
-            {PAGES.map((page) => {
+            {PAGES.filter((page) => !page.niveauMin || (profil?.niveau ?? 0) >= page.niveauMin).map((page) => {
               const actuelle =
                 page.href === "/admin" ? chemin === "/admin" : chemin.startsWith(page.href);
               return (

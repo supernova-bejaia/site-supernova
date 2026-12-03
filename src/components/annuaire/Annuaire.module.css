@@ -1,0 +1,294 @@
+/* Annuaire (Équipe, Personnes) : recherche et tri toujours visibles,
+   filtres repliés dans un panneau, lignes hautes pour le pouce. */
+
+.annuaire {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-bottom: 40px;
+}
+
+/* ---------- Barre : recherche, filtres, tri ---------- */
+
+.barre {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.recherche input,
+.tri select,
+.select {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1px solid var(--trait);
+  border-radius: 12px;
+  background: var(--surface-champ);
+  color: var(--blanc);
+  font: inherit;
+}
+
+.recherche input:focus,
+.tri select:focus,
+.select:focus {
+  outline: none;
+  border-color: var(--rouge);
+  box-shadow: 0 0 0 3px rgba(231, 14, 23, 0.25);
+}
+
+.commandes {
+  display: flex;
+  gap: 10px;
+}
+
+.tri {
+  flex: 1;
+  min-width: 0;
+}
+
+.tri select {
+  min-height: 44px;
+  font-size: 0.9rem;
+}
+
+.boutonFiltres {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--trait);
+  border-radius: 12px;
+  background: none;
+  color: var(--blanc);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.boutonFiltres[aria-expanded="true"] {
+  border-color: var(--rouge);
+}
+
+.pastilleNombre {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--rouge);
+  font-size: 0.78rem;
+}
+
+@media (min-width: 760px) {
+  .barre {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .recherche {
+    flex: 1;
+  }
+
+  .commandes {
+    flex-shrink: 0;
+  }
+
+  .tri {
+    width: 280px;
+    flex: none;
+  }
+}
+
+/* ---------- Panneau des filtres ---------- */
+
+.panneau {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 18px 16px;
+  border: 1px solid var(--trait);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+@media (min-width: 760px) {
+  .panneau {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 28px;
+    padding: 22px 24px;
+  }
+
+  .piedPanneau {
+    grid-column: 1 / -1;
+  }
+}
+
+.groupe {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  border: 0;
+}
+
+.titreGroupe {
+  color: var(--texte-discret);
+  font-family: var(--police-annotation), system-ui, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.pastilles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pastille {
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--trait);
+  border-radius: 999px;
+  background: none;
+  color: var(--texte-doux);
+  font: inherit;
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+
+.pastille:hover {
+  color: var(--blanc);
+}
+
+.pastille[aria-pressed="true"] {
+  border-color: var(--rouge);
+  background: rgba(231, 14, 23, 0.14);
+  color: var(--blanc);
+  font-weight: 700;
+}
+
+.piedPanneau {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 4px;
+}
+
+.piedPanneau :global(.bouton) {
+  min-height: 44px;
+  padding: 0 20px;
+  font-size: 0.8rem;
+}
+
+.lienDiscret {
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--texte-doux);
+  font: inherit;
+  font-size: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.lienDiscret:hover {
+  color: var(--blanc);
+}
+
+/* ---------- Résultats ---------- */
+
+.compte {
+  color: var(--texte-discret);
+  font-size: 0.85rem;
+}
+
+.vide {
+  color: var(--texte-doux);
+}
+
+.lignes {
+  display: flex;
+  flex-direction: column;
+  list-style: none;
+  border: 1px solid var(--trait);
+  border-radius: 16px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.lignes li + li {
+  border-top: 1px solid var(--trait);
+}
+
+.ligne {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "nom fleche"
+    "infos fleche";
+  align-items: center;
+  gap: 4px 12px;
+  min-height: 64px;
+  padding: 12px 16px;
+  transition: background-color var(--duree-courte) ease;
+}
+
+.ligne:hover,
+.ligne:focus-visible {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.nom {
+  grid-area: nom;
+  font-weight: 700;
+}
+
+.infos {
+  grid-area: infos;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  color: var(--texte-doux);
+  font-size: 0.86rem;
+}
+
+.badge {
+  padding: 2px 8px;
+  border: 1px solid var(--trait);
+  border-radius: 6px;
+  color: var(--texte-doux);
+  font-size: 0.76rem;
+}
+
+.badge[data-cercle="NOYAU"] {
+  color: var(--blanc);
+}
+
+/* Head of : contour rouge ; direction : fond rouge. */
+.badge[data-niveau="2"] {
+  border-color: var(--rouge);
+  color: var(--blanc);
+}
+
+.badge[data-niveau="3"] {
+  border-color: var(--rouge);
+  background: var(--rouge);
+  color: var(--blanc);
+}
+
+.fleche {
+  grid-area: fleche;
+  color: var(--texte-discret);
+}
