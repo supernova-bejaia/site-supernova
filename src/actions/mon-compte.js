@@ -1,10 +1,13 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { creerClientSession } from "@/lib/supabase/session";
 import { obtenirAccesAdmin } from "@/lib/acces-admin";
+import { modifierMonProfil } from "@/services/profil";
 
-// Server Action de la page « Mon compte » : changer son mot de passe en
-// étant connecté. (Mot de passe oublié : voir actions/reinitialisation.js.)
+// Server Actions de la page « Mon compte » : modifier ses informations, et
+// changer son mot de passe en étant connecté. (Mot de passe oublié : voir
+// actions/reinitialisation.js.)
 
 const LONGUEUR_MINIMALE = 8;
 const MESSAGE_PANNE = "Impossible pour le moment. Réessayez dans un instant.";
@@ -70,4 +73,36 @@ export async function modifierMonMotDePasse(etatPrecedent, formData) {
     ok: true,
     message: "Mot de passe modifié. Vos autres appareils devront se reconnecter.",
   };
+}
+
+// Enregistre les informations de la fiche du membre connecté : prénom,
+// nom, email de contact, téléphone, études. La base revérifie tout et ne
+// touche qu'à la fiche du compte connecté.
+// État renvoyé au formulaire : { ok: true, message } ou { message }.
+const LIMITES = { prenom: 100, nom: 100, email: 254, tel: 30, etablissement: 150, filiere: 150, annee: 60 };
+
+export async function modifierMesInfos(etatPrecedent, formData) {
+  const infos = Object.fromEntries(
+    Object.keys(LIMITES).map((champ) => [champ, String(formData.get(champ) ?? "").trim()])
+  );
+
+  if (!infos.prenom || !infos.nom) return { message: "Le prénom et le nom sont obligatoires." };
+  if (!infos.email) return { message: "L'email de contact est obligatoire." };
+  const tropLong = Object.keys(LIMITES).find((champ) => infos[champ].length > LIMITES[champ]);
+  if (tropLong) return { message: "Une des informations est trop longue." };
+
+  try {
+    const acces = await obtenirAccesAdmin();
+    if (!acces) return { message: "Votre session a expiré. Reconnectez-vous, puis recommencez." };
+
+    const r = await modifierMonProfil(acces.supabase, infos);
+    if (r.refus) return { message: r.refus };
+  } catch (erreur) {
+    console.error("Modification du profil en échec :", erreur.message);
+    return { message: MESSAGE_PANNE };
+  }
+
+  // Le prénom apparaît aussi dans l'en-tête de l'espace équipe.
+  revalidatePath("/admin", "layout");
+  return { ok: true, message: "Vos informations sont enregistrées." };
 }
