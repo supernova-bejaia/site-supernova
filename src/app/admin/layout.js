@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import EnregistrementApplication from "@/components/admin/EnregistrementApplication";
-import NavigationEquipe from "@/components/admin/NavigationEquipe";
+import EnteteEquipe from "@/components/admin/EnteteEquipe";
 
 // Espace équipe : jamais indexé par les moteurs de recherche.
 //
@@ -19,13 +19,13 @@ export const metadata = {
   },
 };
 
-// La barre de navigation lit l'adresse de la page : elle est isolée dans
-// <Suspense>, comme le demande Next.js pour les adresses dynamiques.
+// L'en-tête lit la session et l'adresse de la page : il est isolé dans
+// <Suspense>, comme le demande Next.js pour ce qui est dynamique.
 export default function LayoutAdmin({ children }) {
   return (
     <>
       <Suspense fallback={null}>
-        <NavigationEquipe />
+        <EnteteEquipe />
       </Suspense>
       <main>{children}</main>
       <EnregistrementApplication />

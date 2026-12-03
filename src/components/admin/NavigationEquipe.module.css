@@ -42,6 +42,10 @@
   letter-spacing: 0.18em;
   text-transform: uppercase;
   white-space: nowrap;
+  /* Nom long sur un petit écran : coupé par « … » plutôt que de déborder. */
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .actions {

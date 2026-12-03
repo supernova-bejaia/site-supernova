@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Logo from "@/components/layout/Logo";
 import { seDeconnecter } from "@/actions/authentification";
+import { titrePrincipal } from "@/lib/profil";
 import styles from "./NavigationEquipe.module.css";
 
 // En-tête de l'espace équipe, en haut de toutes ses pages (sauf la
@@ -19,9 +20,12 @@ const PAGES = [
   { href: "/admin/contacts", libelle: "Contacts" },
   { href: "/admin/evenements", libelle: "Événements" },
   { href: "/admin/articles", libelle: "Articles" },
+  { href: "/admin/mon-compte", libelle: "Mon compte" },
 ];
 
-export default function NavigationEquipe() {
+// profil : le compte connecté (prénom, fonctions…), lu sur le serveur par
+// EnteteEquipe ; null si inconnu.
+export default function NavigationEquipe({ profil }) {
   const chemin = usePathname();
 
   // Les pages de connexion et de nouveau mot de passe n'ont pas de
@@ -33,7 +37,9 @@ export default function NavigationEquipe() {
       <div className={`conteneur ${styles.contenu}`}>
         <Link href="/admin" prefetch={false} className={styles.marque}>
           <Logo />
-          <span className={styles.etiquette}>Espace équipe</span>
+          <span className={styles.etiquette}>
+            {profil ? `${profil.prenom} · ${titrePrincipal(profil)}` : "Espace équipe"}
+          </span>
         </Link>
 
         <div className={styles.actions}>
