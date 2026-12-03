@@ -35,8 +35,16 @@ const ETAT_INITIAL = { ok: false, message: "", erreurs: {} };
 //
 //   organisations  : noms déjà saisis, proposés pendant la frappe
 //   contactsConnus : [{ id, nom }] pour signaler un contact du même nom
+//   membres        : [{ id_personne, prenom, nom }] qu'on peut autoriser
+//                    à voir les coordonnées d'un contact Restreint (ajout)
 //   aujourdhui     : date du jour (AAAA-MM-JJ), à l'heure de Béjaïa
-export default function FormulaireContact({ contact = null, organisations, contactsConnus = [], aujourdhui }) {
+export default function FormulaireContact({
+  contact = null,
+  organisations,
+  contactsConnus = [],
+  membres = [],
+  aujourdhui,
+}) {
   const modification = Boolean(contact);
   const [etat, envoyer, enCours] = useActionState(
     modification ? modifierContact : ajouterContact,
@@ -215,6 +223,20 @@ export default function FormulaireContact({ contact = null, organisations, conta
         </p>
         {erreurs.visibilite && <p className={styles.erreur}>{erreurs.visibilite}</p>}
       </fieldset>
+
+      {/* Ajout d'un contact Restreint : qui d'autre voit ses coordonnées. */}
+      {!modification && visibilite === "RESTREINT" && membres.length > 0 && (
+        <fieldset className={styles.champ}>
+          <legend className={styles.libelle}>Qui d&apos;autre peut voir ses coordonnées ?</legend>
+          <p className={styles.aide}>Facultatif. Vous pourrez changer ça plus tard sur sa fiche.</p>
+          {membres.map((membre) => (
+            <label key={membre.id_personne} className={styles.caseACocher}>
+              <input type="checkbox" name="acces_membre" value={membre.id_personne} />
+              {membre.prenom} {membre.nom}
+            </label>
+          ))}
+        </fieldset>
+      )}
 
       {/* ---------- Plus de détails (facultatif) ---------- */}
       <details

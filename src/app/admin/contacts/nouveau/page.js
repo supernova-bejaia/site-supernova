@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { verifierAccesAdmin } from "@/lib/acces-admin";
-import { listerContacts, listerOrganisations } from "@/services/contacts";
+import { listerContacts, listerOrganisations, listerMembresAutorisables } from "@/services/contacts";
 import FormulaireContact from "@/components/contacts/FormulaireContact";
 import pageStyles from "../../admin.module.css";
 import styles from "@/components/admin/Articles.module.css";
@@ -44,6 +44,15 @@ async function NouveauContact() {
     console.error("Aides du formulaire de contact indisponibles :", erreur.message);
   }
 
+  // Membres à qui on peut donner l'accès (contact Restreint). Si la lecture
+  // échoue, on pourra toujours le faire plus tard depuis la fiche.
+  let membres = [];
+  try {
+    membres = await listerMembresAutorisables(supabase);
+  } catch (erreur) {
+    console.error("Liste des membres indisponible :", erreur.message);
+  }
+
   return (
     <>
       <header className={pageStyles.entete}>
@@ -58,6 +67,7 @@ async function NouveauContact() {
       <FormulaireContact
         organisations={organisations}
         contactsConnus={contactsConnus}
+        membres={membres}
         aujourdhui={aujourdhuiABejaia()}
       />
     </>
