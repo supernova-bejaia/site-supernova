@@ -10,7 +10,9 @@ function verifier({ data, error }) {
   return data;
 }
 
-const COLONNES_OCCUPATION = `id_occupation, id_personne, code_fonction, id_departement, debut, fin, motif_fin,
+// Le motif de fin n'est pas lisible ici : il passe par motifs_fin()
+// (direction et personne concernée seulement).
+const COLONNES_OCCUPATION = `id_occupation, id_personne, code_fonction, id_departement, debut, fin,
   fonction ( libelle, niveau, fin_par_passation ),
   departement ( nom )`;
 
@@ -27,7 +29,6 @@ function versFonction(occupation) {
     departement: occupation.departement?.nom ?? null,
     debut: occupation.debut,
     fin: occupation.fin,
-    motifFin: occupation.motif_fin,
   };
 }
 
@@ -55,7 +56,7 @@ export async function listerEquipe(supabase) {
 // Un membre actuel du Noyau, avec toutes ses fonctions (en cours et
 // passées), ou null s'il n'est pas (ou plus) membre.
 export async function lireMembre(supabase, idPersonne) {
-  const [membres, occupations] = await Promise.all([
+  const [membres, occupations, motifs] = await Promise.all([
     supabase.rpc("equipe_noyau").then(verifier),
     supabase
       .from("occupation")
@@ -63,16 +64,21 @@ export async function lireMembre(supabase, idPersonne) {
       .eq("id_personne", idPersonne)
       .order("debut", { ascending: false })
       .then(verifier),
+    // Vide si le compte n'a pas le droit de lire les motifs.
+    supabase.rpc("motifs_fin", { p_personne: idPersonne }).then(verifier),
   ]);
 
   const membre = (membres ?? []).find((m) => m.id_personne === idPersonne);
   if (!membre) return null;
 
+  const motifParOccupation = new Map((motifs ?? []).map((m) => [m.id_occupation, m.motif_fin]));
   const toutes = (occupations ?? []).map(versFonction);
   return {
     ...membre,
     fonctions: toutes.filter((fonction) => !fonction.fin).sort(parNiveau),
-    historique: toutes.filter((fonction) => fonction.fin),
+    historique: toutes
+      .filter((fonction) => fonction.fin)
+      .map((fonction) => ({ ...fonction, motifFin: motifParOccupation.get(fonction.id) ?? null })),
   };
 }
 
