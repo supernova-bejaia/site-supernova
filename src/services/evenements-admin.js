@@ -226,14 +226,15 @@ async function retirerFichier(supabase, chemin) {
 // ---------------------------------------------------------------------
 
 // Les personnes inscrites ou présentes, dans l'ordre d'arrivée.
+// Par la fonction inscrits_evenement() : tout membre du Noyau lit le nom et
+// le prénom des inscrits (pour le pointage), sans pouvoir lire le reste de
+// leur fiche Orbite.
 export async function listerInscriptions(supabase, idEvenement) {
-  return verifier(
-    await supabase
-      .from("inscription_evenement")
-      .select("id_inscription, statut, origine, created_at, personne ( id_personne, nom, prenom )")
-      .eq("id_evenement", idEvenement)
-      .order("created_at")
-  );
+  const data = verifier(await supabase.rpc("inscrits_evenement", { p_evenement: idEvenement }));
+  return (data ?? []).map(({ id_personne, nom, prenom, ...inscription }) => ({
+    ...inscription,
+    personne: { id_personne, nom, prenom },
+  }));
 }
 
 // Email et téléphone des inscrits : seulement pour la direction (la base
