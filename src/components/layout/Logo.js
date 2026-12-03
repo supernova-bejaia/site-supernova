@@ -12,6 +12,10 @@ export default function Logo({ taille = "normale", prioritaire = false }) {
       alt="Supernova"
       width={1537}
       height={195}
+      // Largeur affichée (Logo.module.css : 18 px de haut, 22 px dès
+      // 900 px de large) : le navigateur télécharge une version à cette
+      // taille, et non le fichier d'origine en 1537 px.
+      sizes={taille === "grande" ? "(min-width: 700px) 640px, 100vw" : "(min-width: 900px) 174px, 142px"}
       className={classe}
       priority={prioritaire}
     />
