@@ -1,6 +1,4 @@
 import { Inter, Sora } from "next/font/google";
-import Header from "@/components/layout/Header";
-import Footer from "@/components/layout/Footer";
 import PauseEnArrierePlan from "@/components/mouvement/PauseEnArrierePlan";
 import RetourRecuperation from "@/components/layout/RetourRecuperation";
 import { URL_SITE } from "@/lib/site";
@@ -50,9 +48,9 @@ export default function RootLayout({ children }) {
       className={`${policeTitre.variable} ${policeTexte.variable}`}
     >
       <body>
-        <Header />
-        <main>{children}</main>
-        <Footer />
+        {/* Menu et pied de page : dans le gabarit du site public,
+            (site)/layout.js. L'espace membre (/admin) a le sien. */}
+        {children}
         <PauseEnArrierePlan />
         <RetourRecuperation />
       </body>

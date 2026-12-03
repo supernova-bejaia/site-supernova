@@ -27,7 +27,7 @@ export default function LayoutAdmin({ children }) {
       <Suspense fallback={null}>
         <NavigationEquipe />
       </Suspense>
-      {children}
+      <main>{children}</main>
       <EnregistrementApplication />
     </>
   );
