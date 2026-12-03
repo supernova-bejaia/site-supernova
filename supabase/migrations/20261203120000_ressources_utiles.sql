@@ -7,11 +7,12 @@
 -- le dépôt est public.
 --
 --   1. ressource      : un lien (titre, adresse, catégorie, description)
---   2. règles d'accès : l'équipe (niveau ≥ 1) lit ; la direction
---                       (niveau ≥ 3) ajoute, modifie et supprime
+--   2. règles d'accès : l'équipe (niveau ≥ 1) lit ; les Head of et la
+--                       direction (niveau ≥ 2) ajoutent, modifient et
+--                       suppriment
 --
--- Ce que cette migration ne fait PAS : aucun lien n'est créé. La
--- direction les ajoute depuis la page « Ressources utiles ».
+-- Ce que cette migration ne fait PAS : aucun lien n'est créé. Un Head of
+-- ou la direction les ajoute depuis la page « Ressources utiles ».
 -- =====================================================================
 
 -- ---------------------------------------------------------------------
@@ -30,7 +31,7 @@ create table public.ressource (
 );
 
 comment on table public.ressource is
-  'Liens utiles de l''équipe, affichés dans l''espace équipe. Modifiables par la direction.';
+  'Liens utiles de l''équipe, affichés dans l''espace équipe. Modifiables par les Head of et la direction.';
 
 create trigger ressource_maj_updated_at
   before update on public.ressource
@@ -39,8 +40,8 @@ create trigger ressource_maj_updated_at
 
 -- ---------------------------------------------------------------------
 -- 2. Règles d'accès
--- Les visiteurs (anon) n'ont aucun droit. Toute l'équipe lit ; seule
--- la direction (niveau 3 et plus) écrit.
+-- Les visiteurs (anon) n'ont aucun droit. Toute l'équipe lit ; les Head
+-- of et la direction (niveau 2 et plus) écrivent.
 -- ---------------------------------------------------------------------
 alter table public.ressource enable row level security;
 
@@ -55,15 +56,16 @@ create policy "Ressources : lecture par l'equipe"
   on public.ressource for select to authenticated
   using ((select public.est_admin()));
 
-create policy "Ressources : ajout par la direction"
+create policy "Ressources : ajout par un Head of ou la direction"
   on public.ressource for insert to authenticated
-  with check ((select public.mon_niveau()) >= 3);
+  with check ((select public.mon_niveau()) >= 2);
 
-create policy "Ressources : modification par la direction"
+create policy "Ressources : modification par un Head of ou la direction"
   on public.ressource for update to authenticated
-  using ((select public.mon_niveau()) >= 3)
-  with check ((select public.mon_niveau()) >= 3);
+  using ((select public.mon_niveau()) >= 2)
+  with check ((select public.mon_niveau()) >= 2);
 
-create policy "Ressources : suppression par la direction"
+create policy "Ressources : suppression par un Head of ou la direction"
   on public.ressource for delete to authenticated
-  using ((select public.mon_niveau()) >= 3);
+  using ((select public.mon_niveau()) >= 2);
+  

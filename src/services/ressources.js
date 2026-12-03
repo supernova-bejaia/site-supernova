@@ -1,7 +1,7 @@
 // Service « ressources utiles » de l'espace équipe.
 //
 // Les liens sont dans la base, pas dans le code (le dépôt est public).
-// Toute l'équipe les lit ; seule la direction les modifie. C'est la base
+// Toute l'équipe les lit ;les Head of et la direction les modifient
 // qui le vérifie (règles RLS, migration ressources_utiles).
 
 // Codes d'erreur de Postgres.

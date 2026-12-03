@@ -13,9 +13,9 @@ export const metadata = {
   title: "Ressources utiles — Espace équipe",
 };
 
-// Niveau à partir duquel on modifie les liens (3 : direction). Sert
+// Niveau à partir duquel on modifie les liens (2 : Head of et plus). Sert
 // seulement à afficher les formulaires : la base refuse le reste.
-const NIVEAU_DIRECTION = 3;
+const NIVEAU_GESTION = 2;
 
 const NOTIFICATIONS = {
   ajoutee: "Lien ajouté.",
@@ -25,12 +25,13 @@ const NOTIFICATIONS = {
 
 const ERREURS = {
   saisie: "Le lien n'a pas été enregistré : vérifiez le titre et l'adresse (elle doit commencer par https://).",
-  droits: "Seule la direction peut modifier les ressources.",
+  droits: "Seuls les Head of et la direction peuvent modifier les ressources.",
   erreur: "L'opération n'a pas pu être faite. Réessayez dans un instant.",
 };
 
 // Les liens utiles de l'association, rangés par catégorie. Toute l'équipe
-// les consulte ; la direction les ajoute, les modifie et les supprime.
+// les consulte ; les Head of et la direction les ajoutent, les modifient
+// et les suppriment.
 export default function PageRessources({ searchParams }) {
   return (
     <div className={`conteneur ${pageStyles.page}`}>
@@ -67,7 +68,7 @@ async function Ressources({ searchParams }) {
     console.error("Ressources indisponibles :", erreur.message);
   }
 
-  const direction = (profil?.niveau ?? 0) >= NIVEAU_DIRECTION;
+  const peutGerer = (profil?.niveau ?? 0) >= NIVEAU_GESTION;
   const notification = Object.hasOwn(NOTIFICATIONS, etat ?? "") ? NOTIFICATIONS[etat] : null;
   const erreur = Object.hasOwn(ERREURS, etat ?? "") ? ERREURS[etat] : null;
 
@@ -108,7 +109,7 @@ async function Ressources({ searchParams }) {
           </p>
         ) : groupes.length === 0 ? (
           <p className={styles.vide}>
-            Aucun lien pour l&apos;instant.{direction && " Ajoutez le premier ci-dessous."}
+            Aucun lien pour l&apos;instant.{peutGerer && " Ajoutez le premier ci-dessous."}
           </p>
         ) : (
           groupes.map((groupe) => (
@@ -138,7 +139,7 @@ async function Ressources({ searchParams }) {
                         <span className={styles.masque}> (s&apos;ouvre dans un nouvel onglet)</span>
                       </span>
                     </a>
-                    {direction && <GestionRessource ressource={ressource} />}
+                    {peutGerer && <GestionRessource ressource={ressource} />}
                   </li>
                 ))}
               </ul>
@@ -146,7 +147,7 @@ async function Ressources({ searchParams }) {
           ))
         )}
 
-        {direction && ressources && (
+        {peutGerer && ressources && (
           <section className={styles.ajout} aria-labelledby="titre-ajout">
             <h2 id="titre-ajout" className={styles.titreGroupe}>
               Ajouter un lien
@@ -164,7 +165,7 @@ async function Ressources({ searchParams }) {
   );
 }
 
-// Modifier ou supprimer un lien (direction), replié sous le lien.
+// Modifier ou supprimer un lien (Head of et plus), replié sous le lien.
 function GestionRessource({ ressource }) {
   return (
     <details className={styles.gestion}>
