@@ -2,24 +2,23 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import Logo from "@/components/layout/Logo";
 import { seDeconnecter } from "@/actions/authentification";
 import styles from "./NavigationEquipe.module.css";
 
-// Barre de navigation de l'espace équipe, affichée en haut de toutes ses
-// pages (sauf la connexion) : on sait toujours où l'on est, et on peut
-// toujours revenir au tableau de bord, aux contacts, aux articles ou aux
-// événements.
+// En-tête de l'espace équipe, en haut de toutes ses pages (sauf la
+// connexion). Il remplace le menu du site public, qui n'apparaît pas ici :
+// on sait toujours qu'on est dans l'espace équipe, on peut toujours revenir
+// à l'accueil de l'espace ou à l'un des outils, retourner au site public et
+// se déconnecter.
 //
-// Deux précautions, parce que ces pages dépendent de la session :
-//   - prefetch={false} : le navigateur ne charge pas ces pages à l'avance,
-//     et ne garde donc pas en mémoire une version périmée ;
-//   - le site public s'ouvre dans un nouvel onglet, pour ne pas quitter
-//     l'espace équipe sans le vouloir.
+// prefetch={false} : ces pages dépendent de la session ; le navigateur ne
+// les charge pas à l'avance et n'en garde donc pas de version périmée.
 const PAGES = [
-  { href: "/admin", libelle: "Tableau de bord" },
+  { href: "/admin", libelle: "Accueil" },
   { href: "/admin/contacts", libelle: "Contacts" },
-  { href: "/admin/articles", libelle: "Articles" },
   { href: "/admin/evenements", libelle: "Événements" },
+  { href: "/admin/articles", libelle: "Articles" },
 ];
 
 export default function NavigationEquipe() {
@@ -30,44 +29,45 @@ export default function NavigationEquipe() {
   if (chemin === "/admin/connexion" || chemin === "/admin/reset-password") return null;
 
   return (
-    <nav className={styles.barre} aria-label="Espace équipe">
+    <header className={styles.barre}>
       <div className={`conteneur ${styles.contenu}`}>
-        <span className={styles.etiquette}>Espace équipe</span>
+        <Link href="/admin" prefetch={false} className={styles.marque}>
+          <Logo />
+          <span className={styles.etiquette}>Espace équipe</span>
+        </Link>
 
-        <ul className={styles.liens}>
-          {PAGES.map((page) => {
-            const actuelle =
-              page.href === "/admin" ? chemin === "/admin" : chemin.startsWith(page.href);
-            return (
-              <li key={page.href}>
-                <Link
-                  href={page.href}
-                  prefetch={false}
-                  className={styles.lien}
-                  aria-current={actuelle ? "page" : undefined}
-                >
-                  {page.libelle}
-                </Link>
-              </li>
-            );
-          })}
-          <li>
-            <a href="/" target="_blank" rel="noopener" className={styles.lien}>
-              Site public{" "}
-              <span className={styles.fleche} aria-hidden="true">
-                ↗
-              </span>
-              <span className="lecteur-ecran"> (s&apos;ouvre dans un nouvel onglet)</span>
-            </a>
-          </li>
-        </ul>
+        <div className={styles.actions}>
+          <Link href="/" className={styles.retour}>
+            <span aria-hidden="true">←</span> Retour au site
+          </Link>
+          <form action={seDeconnecter}>
+            <button type="submit" className={styles.deconnexion}>
+              Se déconnecter
+            </button>
+          </form>
+        </div>
 
-        <form action={seDeconnecter} className={styles.formulaireDeconnexion}>
-          <button type="submit" className={styles.deconnexion}>
-            Se déconnecter
-          </button>
-        </form>
+        <nav className={styles.navigation} aria-label="Espace équipe">
+          <ul className={styles.liens}>
+            {PAGES.map((page) => {
+              const actuelle =
+                page.href === "/admin" ? chemin === "/admin" : chemin.startsWith(page.href);
+              return (
+                <li key={page.href}>
+                  <Link
+                    href={page.href}
+                    prefetch={false}
+                    className={styles.lien}
+                    aria-current={actuelle ? "page" : undefined}
+                  >
+                    {page.libelle}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
       </div>
-    </nav>
+    </header>
   );
 }
