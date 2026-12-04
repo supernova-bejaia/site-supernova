@@ -156,6 +156,11 @@ export function validerContact(formData, { modification = false } = {}) {
     erreurs.email = "Un email n'est pas valide.";
   }
 
+  // Création : au moins un moyen de joindre la personne.
+  if (!modification && !erreurs.telephone && !erreurs.email && telephones.length === 0 && emails.length === 0) {
+    erreurs.telephone = "Indiquez au moins un téléphone ou un email.";
+  }
+
   return {
     erreurs,
     valeurs: {

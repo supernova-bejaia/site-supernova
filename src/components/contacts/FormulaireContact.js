@@ -72,7 +72,7 @@ export default function FormulaireContact({ contact = null, organisations, conta
   const [etatVu, setEtatVu] = useState(etat);
   if (etat !== etatVu) {
     setEtatVu(etat);
-    const champsReplies = ["raison_rencontre", "conditions", "notes", "telephone", "email"];
+    const champsReplies = ["raison_rencontre", "conditions", "notes"];
     if (Object.keys(etat.erreurs ?? {}).some((champ) => champsReplies.includes(champ))) {
       setDetails(true);
     }
@@ -188,6 +188,33 @@ export default function FormulaireContact({ contact = null, organisations, conta
         </Champ>
       </div>
 
+      {/* Coordonnées : à la création, au moins un téléphone ou un email. */}
+      {gereCoordonnees ? (
+        <>
+          <ListeSaisie
+            nom="telephone"
+            libelle="Téléphones"
+            type="tel"
+            valeurs={telephones}
+            setValeurs={setTelephones}
+            ajouter="Ajouter un numéro"
+            erreur={erreurs.telephone}
+          />
+          <ListeSaisie
+            nom="email"
+            libelle="Emails"
+            type="email"
+            valeurs={emails}
+            setValeurs={setEmails}
+            ajouter="Ajouter un email"
+            erreur={erreurs.email}
+          />
+          {!modification && <p className={styles.aide}>Au moins un téléphone ou un email.</p>}
+        </>
+      ) : (
+        <p className={styles.coordonneesMasquees}>Les coordonnées de ce contact sont gérées par son référent.</p>
+      )}
+
       <fieldset
         className={styles.visibilites}
         data-invalide={erreurs.visibilite ? "true" : undefined}
@@ -225,33 +252,6 @@ export default function FormulaireContact({ contact = null, organisations, conta
         <summary>Plus de détails (facultatif)</summary>
 
         <div className={styles.contenuDetails}>
-          {gereCoordonnees ? (
-            <>
-              <ListeSaisie
-                nom="telephone"
-                libelle="Téléphones"
-                type="tel"
-                valeurs={telephones}
-                setValeurs={setTelephones}
-                ajouter="Ajouter un numéro"
-                erreur={erreurs.telephone}
-              />
-              <ListeSaisie
-                nom="email"
-                libelle="Emails"
-                type="email"
-                valeurs={emails}
-                setValeurs={setEmails}
-                ajouter="Ajouter un email"
-                erreur={erreurs.email}
-              />
-            </>
-          ) : (
-            <p className={styles.coordonneesMasquees}>
-              Les coordonnées de ce contact sont gérées par son référent.
-            </p>
-          )}
-
           <Champ nom="raison_rencontre" libelle="Pourquoi on l'a rencontré" erreur={erreurs.raison_rencontre}>
             <textarea rows={3} maxLength={1000} defaultValue={contact?.raison_rencontre ?? ""} />
           </Champ>

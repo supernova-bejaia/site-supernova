@@ -35,6 +35,9 @@ export async function ajouterContact(etatPrecedent, formData) {
 
     const resultat = await ajouterDansLaBase(acces.supabase, valeurs);
     if (resultat.refus === "coordonnees") return echec(MESSAGE_COORDONNEES);
+    if (resultat.refus === "sans_coordonnee") {
+      return echec(MESSAGE_ERREURS, { telephone: "Indiquez au moins un téléphone ou un email." });
+    }
     if (resultat.refus === "droits") return echec(MESSAGE_DROITS);
     id = resultat.id;
   } catch (erreur) {

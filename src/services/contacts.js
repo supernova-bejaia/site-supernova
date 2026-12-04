@@ -108,7 +108,7 @@ export async function listerOrganisations(supabase) {
 // Enregistre une fiche complète en une seule opération (fonction
 // ajouter_contact de la base : tout ou rien). Le membre connecté en
 // devient le référent.
-// Renvoie { id } ou { refus: "coordonnees" | "droits" }.
+// Renvoie { id } ou { refus: "coordonnees" | "sans_coordonnee" | "droits" }.
 export async function ajouterContact(supabase, valeurs) {
   const { data, error } = await supabase.rpc("ajouter_contact", {
     p_nom: valeurs.nom,
@@ -125,6 +125,8 @@ export async function ajouterContact(supabase, valeurs) {
     p_emails: valeurs.emails,
   });
 
+  // 22023 : ni téléphone ni email.
+  if (error?.code === "22023") return { refus: "sans_coordonnee" };
   if (error?.code === CONTRAINTE_NON_RESPECTEE) return { refus: "coordonnees" };
   // 42501 : règle d'accès ; 23502 : compte relié à aucune fiche (pas de référent).
   if (error?.code === ACCES_REFUSE || error?.code === "23502") return { refus: "droits" };
