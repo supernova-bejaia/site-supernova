@@ -29,6 +29,7 @@ Il présente le collectif, publie ses articles et ses événements, et permet à
 | `/admin/evenements/[id]/inscrits` | Onglet « Inscrits » : chiffres, recherche, pointage le jour J, ajout d'un présent |
 | `/admin/evenements/[id]/partenaires` | Onglet « Partenaires » : partenaires, sponsors, intervenants liés (interne) |
 | `/admin/evenements/[id]/bilan` | Onglet « Bilan » : responsable (un membre du Noyau) et retour d'expérience |
+| `/admin/qr-codes` | QR codes aux couleurs de Supernova, avec suivi utm facultatif (tout se passe dans le navigateur) |
 | `/sitemap.xml`, `/robots.txt` | Plan du site et consignes pour les moteurs de recherche (générés) |
 
 ## Espace équipe (`/admin`)
