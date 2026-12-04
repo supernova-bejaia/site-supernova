@@ -6,6 +6,7 @@ import { listerContacts } from "@/services/contacts";
 import ListeContacts from "@/components/contacts/ListeContacts";
 import pageStyles from "../admin.module.css";
 import styles from "@/components/admin/Articles.module.css";
+import contactsStyles from "@/components/contacts/Contacts.module.css";
 import Source from "@/components/admin/Source";
 
 export const metadata = {
@@ -14,19 +15,20 @@ export const metadata = {
 
 // Carnet de contacts : la liste, avec recherche. Réservé aux membres du
 // Noyau ; la base ne livre que les contacts que chacun a le droit de voir.
-export default function PageContacts() {
+export default function PageContacts({ searchParams }) {
   return (
     <div className={`conteneur ${pageStyles.page}`}>
       <Suspense fallback={<p className={pageStyles.chargement}>Chargement des contacts…</p>}>
-        <Contacts />
+        <Contacts searchParams={searchParams} />
       </Suspense>
     </div>
   );
 }
 
-async function Contacts() {
+async function Contacts({ searchParams }) {
   // 1. Contrôle d'accès, avant toute lecture (redirige si refusé).
   const { supabase } = await verifierAccesAdmin();
+  const { etat } = await searchParams;
 
   // 2. Lecture des contacts, et de la fiche du compte connecté (pour
   //    afficher « Suivi par vous »).
@@ -72,6 +74,11 @@ async function Contacts() {
   return (
     <>
       <Entete />
+      {etat === "supprime" && (
+        <p className={contactsStyles.notification} role="status">
+          Contact supprimé.
+        </p>
+      )}
       <ListeContacts contacts={lignes} />
     </>
   );

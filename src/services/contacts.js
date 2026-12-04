@@ -213,6 +213,27 @@ export async function retirerAcces(supabase, idContact, idMembre) {
   return {};
 }
 
+// Supprime un contact. La base efface avec lui ses coordonnées, ses
+// organisations et les accès accordés ; un partenaire d'événement lié
+// garde sa ligne, sans le contact.
+// Renvoie {} ou { refus: "droits" | "partenaire" }.
+export async function supprimerContact(supabase, idContact) {
+  const { data, error } = await supabase
+    .from("contact")
+    .delete()
+    .eq("id_contact", idContact)
+    .select("id_contact");
+
+  // Partenaire d'un événement sans nom d'organisation : la ligne du
+  // partenaire ne peut pas rester sans contact.
+  if (error?.code === CONTRAINTE_NON_RESPECTEE) return { refus: "partenaire" };
+  if (error?.code === ACCES_REFUSE) return { refus: "droits" };
+  if (error) throw new Error(error.message);
+  // La RLS ne lève pas d'erreur : elle ne supprime simplement rien.
+  if (!data || data.length === 0) return { refus: "droits" };
+  return {};
+}
+
 // Membres qu'on peut autoriser en créant un contact : tous, sauf soi-même
 // (la base refuse qu'on s'accorde un accès à soi).
 export async function listerMembresAutorisables(supabase) {

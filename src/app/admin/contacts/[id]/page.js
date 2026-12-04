@@ -4,7 +4,8 @@ import { verifierAccesAdmin } from "@/lib/acces-admin";
 import { dateLongue } from "@/lib/dates";
 import { VISIBILITES } from "@/lib/validation-contact";
 import { lireContact, lireAccesContact } from "@/services/contacts";
-import { accorderAccesContact, retirerAccesContact } from "@/actions/contacts";
+import { accorderAccesContact, retirerAccesContact, supprimerContact } from "@/actions/contacts";
+import FormulaireConfirme from "@/components/admin/FormulaireConfirme";
 import pageStyles from "../../admin.module.css";
 import articlesStyles from "@/components/admin/Articles.module.css";
 import styles from "@/components/contacts/Contacts.module.css";
@@ -109,6 +110,18 @@ async function FicheContact({ params, searchParams }) {
       {etat === "acces-erreur" && (
         <p className={pageStyles.erreur} role="alert">
           L&apos;opération n&apos;a pas pu être faite. Réessayez dans un instant.
+        </p>
+      )}
+      {etat === "suppression-erreur" && (
+        <p className={pageStyles.erreur} role="alert">
+          Le contact n&apos;a pas pu être supprimé. Seul son référent peut le faire ; réessayez dans
+          un instant.
+        </p>
+      )}
+      {etat === "suppression-partenaire" && (
+        <p className={pageStyles.erreur} role="alert">
+          Ce contact est partenaire d&apos;un événement : retirez-le d&apos;abord des partenaires
+          de l&apos;événement, puis réessayez.
         </p>
       )}
 
@@ -247,6 +260,20 @@ async function FicheContact({ params, searchParams }) {
           </h2>
           <p className={styles.texteLibre}>{contact.notes}</p>
         </section>
+      )}
+
+      {/* Le référent seul peut supprimer son contact. */}
+      {contact.estReferent && (
+        <FormulaireConfirme
+          action={supprimerContact}
+          message={`Supprimer définitivement « ${contact.nom} », ses coordonnées et les accès accordés ? C'est irréversible.`}
+          className={styles.zoneSuppression}
+        >
+          <input type="hidden" name="id_contact" value={contact.id_contact} />
+          <button type="submit" className={styles.boutonSupprimer}>
+            Supprimer le contact
+          </button>
+        </FormulaireConfirme>
       )}
     </article>
   );

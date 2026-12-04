@@ -10,6 +10,7 @@ import {
   modifierContact as modifierDansLaBase,
   accorderAcces,
   retirerAcces,
+  supprimerContact as supprimerDansLaBase,
 } from "@/services/contacts";
 
 // Server Actions du carnet de contacts (espace équipe). Chacune revérifie
@@ -153,6 +154,34 @@ export async function accorderAccesContact(formData) {
 
 export async function retirerAccesContact(formData) {
   await changerAcces(formData, retirerAcces, "acces-retire");
+}
+
+// Supprime un contact (référent seulement), puis revient à la liste.
+// En cas de refus, on reste sur la fiche avec un message.
+export async function supprimerContact(formData) {
+  const idContact = String(formData.get("id_contact") ?? "");
+  let etat = "suppression-erreur";
+
+  try {
+    const acces = await obtenirAccesAdmin();
+    if (!acces) redirect("/admin/connexion");
+    if (FORMAT_UUID.test(idContact)) {
+      // Le bouton n'est proposé qu'au référent : on le revérifie ici.
+      const contact = await lireContact(acces.supabase, idContact);
+      if (contact?.estReferent) {
+        const resultat = await supprimerDansLaBase(acces.supabase, idContact);
+        if (!resultat.refus) etat = "supprime";
+        else if (resultat.refus === "partenaire") etat = "suppression-partenaire";
+      }
+    }
+  } catch (erreur) {
+    if (erreur?.digest?.startsWith("NEXT_REDIRECT")) throw erreur;
+    console.error("Suppression d'un contact en échec :", erreur.message);
+  }
+
+  revalidatePath("/admin/contacts");
+  if (etat === "supprime" || !FORMAT_UUID.test(idContact)) redirect(`/admin/contacts?etat=${etat}`);
+  redirect(`/admin/contacts/${idContact}?etat=${etat}`);
 }
 
 // Accorde l'accès aux membres cochés dans le formulaire d'ajout.
