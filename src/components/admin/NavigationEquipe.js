@@ -31,6 +31,7 @@ const PAGES = [
   { href: "/admin/contacts", libelle: "Contacts", icone: "contacts" },
   { href: "/admin/equipe", libelle: "Équipe", icone: "equipe" },
   { href: "/admin/articles", libelle: "Articles", icone: "articles" },
+  { href: "/admin/qr-codes", libelle: "QR codes", icone: "qr" },
   // L'annuaire (Noyau et Orbite) : Head of et plus.
   { href: "/admin/personnes", libelle: "Annuaire", icone: "annuaire", niveauMin: 2 },
   { href: "/admin/ressources", libelle: "Ressources utiles", icone: "ressources" },
@@ -202,6 +203,7 @@ const TRACES = {
     </>
   ),
   articles: <path d="M5 3h10l4 4v14H5zM9 12h6M9 16h6" />,
+  qr: <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2" />,
   annuaire: <path d="M4 4h16v16H4zM4 9h16M9 9v11" />,
   ressources: <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />,
   compte: (
