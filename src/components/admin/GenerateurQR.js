@@ -36,8 +36,9 @@ export default function GenerateurQR() {
   return (
     <>
       {/* Porte les couleurs du thème clair (Espace.module.css), lues par
-          l'outil pour les styles sur fond blanc. Jamais affiché. */}
-      <div hidden id="couleurs-qr" className={cadre.espace} data-theme="clair" />
+          l'outil pour les styles sur fond blanc. Jamais affiché (style en
+          ligne : la classe .espace l'emporterait sur « hidden »). */}
+      <div id="couleurs-qr" className={cadre.espace} data-theme="clair" style={{ display: "none" }} />
       {navigateur ? <Generateur /> : <p className={styles.etat}>Chargement de l&apos;outil…</p>}
     </>
   );
