@@ -4,7 +4,7 @@ import { verifierAccesAdmin } from "@/lib/acces-admin";
 import { NIVEAUX } from "@/lib/droits";
 import { dateLongue } from "@/lib/dates";
 import { lirePersonne } from "@/services/personnes";
-import { Coordonnees } from "@/components/equipe/ActionsMembre";
+import { Coordonnees, ModifierFiche } from "@/components/equipe/ActionsMembre";
 import pageStyles from "../../admin.module.css";
 import articlesStyles from "@/components/admin/Articles.module.css";
 import styles from "@/components/equipe/Equipe.module.css";
@@ -109,11 +109,14 @@ async function FichePersonne({ params }) {
       {niveau >= NIVEAUX.DIRECTION && (
         <section className={styles.bloc} aria-labelledby="titre-coordonnees">
           <h2 id="titre-coordonnees" className={styles.titreBloc}>
-            Coordonnées
+            Coordonnées et fiche
           </h2>
           <div className={styles.carte}>
             <div className={styles.element}>
               <Coordonnees idPersonne={personne.id} />
+            </div>
+            <div className={styles.element}>
+              <ModifierFiche idPersonne={personne.id} />
             </div>
           </div>
         </section>

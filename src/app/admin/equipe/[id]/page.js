@@ -10,6 +10,7 @@ import {
   AttribuerFonction,
   ChangerDepartement,
   Coordonnees,
+  ModifierFiche,
   RetirerFonction,
 } from "@/components/equipe/ActionsMembre";
 import pageStyles from "../../admin.module.css";
@@ -180,11 +181,14 @@ async function FicheMembre({ params }) {
       {direction && (
         <section className={styles.bloc} aria-labelledby="titre-coordonnees">
           <h2 id="titre-coordonnees" className={styles.titreBloc}>
-            Coordonnées
+            Coordonnées et fiche
           </h2>
           <div className={styles.carte}>
             <div className={styles.element}>
               <Coordonnees idPersonne={membre.id_personne} />
+            </div>
+            <div className={styles.element}>
+              <ModifierFiche idPersonne={membre.id_personne} />
             </div>
           </div>
         </section>

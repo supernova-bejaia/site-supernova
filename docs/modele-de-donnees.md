@@ -331,7 +331,7 @@ Une adhésion Orbite est reconduite automatiquement **une seule fois** : on reno
 
 ### Coordonnées d'une fiche
 
-L'email et le téléphone d'une fiche ne changent ni par un formulaire public ni par la personne elle-même : seuls le Président et le Chief Supervisor les modifient (`modifier_coordonnees`). Dans « Mon compte », un membre modifie son prénom, son nom et ses études (`modifier_mon_profil`).
+L'email et le téléphone d'une fiche ne changent ni par un formulaire public ni par la personne elle-même. Le Président et le Chief Supervisor corrigent toute fiche : prénom, nom, email, téléphone et études (`fiche_a_modifier`, `modifier_fiche_personne`, migration du 4 décembre 2026). Dans « Mon compte », un membre modifie son prénom, son nom et ses études (`modifier_mon_profil`).
 
 ## Décisions prises par rapport au MLD d'origine
 

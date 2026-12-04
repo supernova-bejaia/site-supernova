@@ -4,7 +4,8 @@ import { useActionState, useState, useTransition } from "react";
 import {
   afficherCoordonnees,
   changerDepartement,
-  modifierCoordonneesPersonne,
+  lireFichePersonne,
+  modifierFichePersonne,
   nommerResponsable,
   retirerFonction,
 } from "@/actions/equipe";
@@ -15,57 +16,31 @@ import styles from "./Equipe.module.css";
 // importante (retrait, nomination) demande toujours une confirmation.
 
 // ---------- Coordonnées, affichées à la demande ----------
-// La direction peut aussi les modifier (« Modifier les coordonnées ») :
-// c'est le seul endroit où l'email et le téléphone d'une fiche changent.
 export function Coordonnees({ idPersonne }) {
   const [etat, setEtat] = useState(null);
   const [enCours, demarrer] = useTransition();
-  const [edition, setEdition] = useState(false);
-
-  if (etat?.ok && edition) {
-    return (
-      <ModifierCoordonnees
-        idPersonne={idPersonne}
-        coordonnees={etat.coordonnees}
-        onFin={(nouvelles) => {
-          if (nouvelles) setEtat({ ok: true, coordonnees: nouvelles, enregistre: true });
-          setEdition(false);
-        }}
-      />
-    );
-  }
 
   if (etat?.ok) {
     const { email, tel } = etat.coordonnees;
     const numero = tel ? tel.replace(/[^\d+]/g, "") : "";
     return (
-      <div className={styles.action}>
-        <div className={styles.coordonnees}>
-          {tel ? (
-            <a href={`tel:${numero}`} className={styles.boutonCoordonnee}>
-              <span className={styles.typeCoordonnee}>Appeler</span>
-              <span>{tel}</span>
-            </a>
-          ) : (
-            <p className={styles.aide}>Pas de téléphone enregistré.</p>
-          )}
-          {email ? (
-            <a href={`mailto:${email}`} className={styles.boutonCoordonnee}>
-              <span className={styles.typeCoordonnee}>Écrire</span>
-              <span>{email}</span>
-            </a>
-          ) : (
-            <p className={styles.aide}>Pas d&apos;email enregistré.</p>
-          )}
-        </div>
-        {etat.enregistre && (
-          <p className={styles.aide} role="status">
-            Coordonnées enregistrées.
-          </p>
+      <div className={styles.coordonnees}>
+        {tel ? (
+          <a href={`tel:${numero}`} className={styles.boutonCoordonnee}>
+            <span className={styles.typeCoordonnee}>Appeler</span>
+            <span>{tel}</span>
+          </a>
+        ) : (
+          <p className={styles.aide}>Pas de téléphone enregistré.</p>
         )}
-        <button type="button" className={styles.boutonDiscret} onClick={() => setEdition(true)}>
-          Modifier les coordonnées
-        </button>
+        {email ? (
+          <a href={`mailto:${email}`} className={styles.boutonCoordonnee}>
+            <span className={styles.typeCoordonnee}>Écrire</span>
+            <span>{email}</span>
+          </a>
+        ) : (
+          <p className={styles.aide}>Pas d&apos;email enregistré.</p>
+        )}
       </div>
     );
   }
@@ -89,46 +64,86 @@ export function Coordonnees({ idPersonne }) {
   );
 }
 
-function ModifierCoordonnees({ idPersonne, coordonnees, onFin }) {
+// ---------- Corriger la fiche (Président, Chief Supervisor) ----------
+// Prénom, nom, email, téléphone et études de n'importe quelle personne.
+// La fiche actuelle n'est lue qu'à l'ouverture du formulaire.
+const CHAMPS_FICHE = [
+  { nom: "prenom", libelle: "Prénom", requis: true, max: 100 },
+  { nom: "nom", libelle: "Nom", requis: true, max: 100 },
+  { nom: "email", libelle: "Email", type: "email", requis: true, max: 254 },
+  { nom: "tel", libelle: "Téléphone", type: "tel", max: 30 },
+  { nom: "etablissement", libelle: "Établissement", max: 150 },
+  { nom: "filiere", libelle: "Filière", max: 150 },
+  { nom: "annee", libelle: "Année d'études", max: 60 },
+];
+
+export function ModifierFiche({ idPersonne }) {
+  const [fiche, setFiche] = useState(null);
+  const [lecture, setLecture] = useState(null);
+  const [enLecture, demarrer] = useTransition();
   const [etat, envoyer, enCours] = useActionState(async (precedent, formData) => {
-    const resultat = await modifierCoordonneesPersonne(precedent, formData);
-    if (resultat.ok) onFin(resultat.coordonnees);
+    const resultat = await modifierFichePersonne(precedent, formData);
+    if (resultat.ok) setFiche(null);
     return resultat;
   }, { message: "" });
+
+  if (!fiche) {
+    return (
+      <div className={styles.action}>
+        {etat?.ok && (
+          <p className={styles.aide} role="status">
+            {etat.message}
+          </p>
+        )}
+        <button
+          type="button"
+          className={styles.boutonDiscret}
+          disabled={enLecture}
+          onClick={() =>
+            demarrer(async () => {
+              const resultat = await lireFichePersonne(idPersonne);
+              setLecture(resultat);
+              if (resultat.ok) setFiche(resultat.fiche);
+            })
+          }
+        >
+          {enLecture ? "Chargement…" : "Modifier la fiche"}
+        </button>
+        {lecture?.message && (
+          <p className={styles.message} role="alert">
+            {lecture.message}
+          </p>
+        )}
+      </div>
+    );
+  }
 
   return (
     <form action={envoyer} className={styles.confirmation}>
       <input type="hidden" name="id_personne" value={idPersonne} />
-      <label className={styles.libelle} htmlFor={`email-${idPersonne}`}>
-        Email
-      </label>
-      <input
-        id={`email-${idPersonne}`}
-        name="email"
-        type="email"
-        required
-        maxLength={254}
-        autoComplete="off"
-        defaultValue={coordonnees.email ?? ""}
-        className={styles.select}
-      />
-      <label className={styles.libelle} htmlFor={`tel-${idPersonne}`}>
-        Téléphone <span className={styles.aide}>(facultatif)</span>
-      </label>
-      <input
-        id={`tel-${idPersonne}`}
-        name="tel"
-        type="tel"
-        maxLength={30}
-        autoComplete="off"
-        defaultValue={coordonnees.tel ?? ""}
-        className={styles.select}
-      />
+      {CHAMPS_FICHE.map((champ) => (
+        <div key={champ.nom} className={styles.action}>
+          <label className={styles.libelle} htmlFor={`fiche-${champ.nom}-${idPersonne}`}>
+            {champ.libelle}
+            {!champ.requis && <span className={styles.aide}> (facultatif)</span>}
+          </label>
+          <input
+            id={`fiche-${champ.nom}-${idPersonne}`}
+            name={champ.nom}
+            type={champ.type ?? "text"}
+            required={champ.requis}
+            maxLength={champ.max}
+            autoComplete="off"
+            defaultValue={fiche[champ.nom] ?? ""}
+            className={styles.select}
+          />
+        </div>
+      ))}
       <p className={styles.aide}>
         L&apos;email de la fiche sert à joindre la personne ; il ne change pas l&apos;email de connexion d&apos;un
         compte.
       </p>
-      {etat?.message && (
+      {etat?.message && !etat.ok && (
         <p className={styles.message} role="alert">
           {etat.message}
         </p>
@@ -137,7 +152,7 @@ function ModifierCoordonnees({ idPersonne, coordonnees, onFin }) {
         <button type="submit" className="bouton" disabled={enCours}>
           {enCours ? "Enregistrement…" : "Enregistrer"}
         </button>
-        <button type="button" className={styles.boutonDiscret} onClick={() => onFin(null)}>
+        <button type="button" className={styles.boutonDiscret} onClick={() => setFiche(null)}>
           Annuler
         </button>
       </div>

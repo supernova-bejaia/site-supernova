@@ -136,11 +136,28 @@ export async function lireCoordonnees(supabase, idPersonne) {
   return r.ok ? { ok: true, coordonnees: r.data?.[0] ?? { email: null, tel: null } } : r;
 }
 
-// Change l'email et le téléphone d'une fiche (direction seulement ; ni le
-// formulaire public ni la personne elle-même ne les changent).
-export async function modifierCoordonnees(supabase, idPersonne, email, tel) {
+// Fiche d'une personne à corriger (direction seulement) : prénom, nom,
+// email, téléphone, études. Renvoie { ok, fiche } ou { refus }.
+export async function lireFicheAModifier(supabase, idPersonne) {
+  const r = resultat(await supabase.rpc("fiche_a_modifier", { p_personne: idPersonne }));
+  if (!r.ok) return r;
+  return r.data?.[0] ? { ok: true, fiche: r.data[0] } : { refus: "Fiche introuvable." };
+}
+
+// Corrige la fiche d'une personne (direction seulement ; ni le formulaire
+// public ni la personne elle-même ne changent l'email et le téléphone).
+export async function modifierFiche(supabase, idPersonne, fiche) {
   return resultat(
-    await supabase.rpc("modifier_coordonnees", { p_personne: idPersonne, p_email: email, p_tel: tel })
+    await supabase.rpc("modifier_fiche_personne", {
+      p_personne: idPersonne,
+      p_prenom: fiche.prenom,
+      p_nom: fiche.nom,
+      p_email: fiche.email,
+      p_tel: fiche.tel,
+      p_etablissement: fiche.etablissement,
+      p_filiere: fiche.filiere,
+      p_annee: fiche.annee,
+    })
   );
 }
 
