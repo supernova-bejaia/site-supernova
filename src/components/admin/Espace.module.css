@@ -93,9 +93,11 @@
 .espace::before {
   content: "";
   position: fixed;
-  /* Remonté de 15 % de la hauteur d'écran : l'arc de la planète passe
-     au-dessus des titres au lieu de les traverser. */
-  inset: -15vh 0 0;
+  /* Le fond commence sous la barre du haut (téléphone, tablette) ou à
+     droite du menu (ordinateur) : la planète n'est jamais cachée derrière.
+     --haut-menu = hauteur de la barre du haut (NavigationEquipe.module.css :
+     logo 18 px, étiquette, marges, trait). */
+  inset: var(--haut-menu, 0px) 0 0 var(--gauche-menu, 0px);
   z-index: -1;
   pointer-events: none;
   background: var(--voile-fond), var(--image-fond) 72% 0 / cover no-repeat;
@@ -135,6 +137,24 @@
 
   .espace:has(:global(.barre-bas-equipe)) .contenu {
     padding-bottom: var(--bas-fixe);
+  }
+
+  /* Hauteur de la barre du haut, pour y caler le fond. */
+  .espace:has(:global(.barre-bas-equipe)) {
+    --haut-menu: 65px; /* 12 + logo 18 + 6 + étiquette 17 + 10 + trait 1 */
+  }
+}
+
+@media (min-width: 900px) and (max-width: 1023px) {
+  .espace:has(:global(.barre-bas-equipe)) {
+    --haut-menu: 69px; /* logo un peu plus grand (22 px) */
+  }
+}
+
+/* Ordinateur : le fond commence à droite du menu de 248 px. */
+@media (min-width: 1024px) {
+  .espace:has(:global(.barre-bas-equipe)) {
+    --gauche-menu: 248px;
   }
 }
 
