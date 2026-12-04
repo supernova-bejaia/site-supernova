@@ -152,7 +152,7 @@ const FAQ = [
       "Oui. Les événements ouverts au public sont accessibles à tous, et nos contenus sont en accès libre.",
   },
   {
-    question: "Supernova est-elle une association ?",
+    question: "Supernova dépend-elle d'une université ?",
     reponse:
       "Supernova est un collectif étudiant indépendant, né à Béjaïa. Il n'est rattaché à aucune université ni à aucune autre organisation.",
   },

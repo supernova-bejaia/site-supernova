@@ -5,13 +5,26 @@
   display: flex;
   flex-direction: column;
   gap: 28px;
-  max-width: 640px;
+}
+
+/* Ordinateur : les catégories côte à côte. */
+@media (min-width: 1024px) {
+  .contenu {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+    align-items: start;
+  }
+
+  .contenu > :not(.groupe) {
+    grid-column: 1 / -1;
+  }
 }
 
 .notification {
   padding: 14px 16px;
   border: 1px solid var(--trait-rouge);
-  border-radius: 12px;
+  border-radius: 16px;
+  background: var(--verre);
   color: var(--texte-doux);
 }
 
@@ -20,19 +33,20 @@
   color: var(--texte-doux);
 }
 
-/* ---------- Liste des liens ---------- */
+/* ---------- Liste des liens : une carte de verre par catégorie ---------- */
 
 .groupe {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  min-width: 0;
 }
 
 .titreGroupe {
   color: var(--texte-discret);
   font-family: var(--police-annotation), system-ui, sans-serif;
   font-size: 0.72rem;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
 }
@@ -40,51 +54,82 @@
 .liste {
   display: flex;
   flex-direction: column;
-  gap: 8px;
   margin: 0;
-  padding: 0;
+  padding: 6px;
   list-style: none;
+  border: 1px solid var(--bord-verre);
+  border-radius: 20px;
+  background: var(--verre);
+  -webkit-backdrop-filter: var(--flou-verre);
+  backdrop-filter: var(--flou-verre);
+  box-shadow: var(--ombre-verre);
 }
 
-.ressource {
-  border: 1px solid var(--trait);
-  border-radius: 14px;
-  background: var(--surface);
-  transition: border-color var(--duree-courte) ease;
-}
-
-.ressource:hover,
-.ressource:focus-within {
-  border-color: var(--rouge);
+.ressource + .ressource {
+  border-top: 1px solid var(--trait);
 }
 
 .lien {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-height: 56px;
-  padding: 12px 16px;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 10px;
+  border-radius: 14px;
   color: var(--blanc);
   overflow-wrap: anywhere;
+  transition: background-color var(--duree-courte) ease;
+}
+
+.lien:hover,
+.lien:focus-visible {
+  background: var(--verre-fort);
+}
+
+/* Icône déduite de l'adresse (lib/icone-ressource.js). */
+.icone {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--bord-verre);
+  border-radius: 13px;
+  background: var(--verre-fort);
+  color: var(--texte-doux);
+}
+
+.icone[data-sorte="site"] {
+  background: color-mix(in srgb, var(--vert-ico) 16%, transparent);
+  color: var(--vert-ico);
+}
+
+.icone[data-sorte="document"] {
+  background: color-mix(in srgb, var(--rouge-clair) 16%, transparent);
+  color: var(--rouge-clair);
+}
+
+.texte {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
 }
 
 .titre {
   font-weight: 700;
-  font-size: 1.02rem;
+  font-size: 0.98rem;
 }
 
 .description {
   color: var(--texte-doux);
-  font-size: 0.9rem;
+  font-size: 0.86rem;
 }
 
 .domaine {
-  color: var(--rouge);
-  font-family: var(--police-annotation), system-ui, sans-serif;
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  color: var(--texte-discret);
+  font-size: 0.76rem;
 }
 
 /* Texte lu par les lecteurs d'écran seulement. */
@@ -97,7 +142,7 @@
   white-space: nowrap;
 }
 
-/* ---------- Gestion (Head of et plus) ---------- */
+/* ---------- Gestion (direction) ---------- */
 
 .gestion {
   border-top: 1px dashed var(--trait);
@@ -106,8 +151,8 @@
 .gestion summary {
   display: flex;
   align-items: center;
-  min-height: 44px;
-  padding: 0 16px;
+  min-height: 40px;
+  padding: 0 10px 0 64px;
   color: var(--texte-discret);
   font-size: 0.85rem;
   cursor: pointer;
@@ -121,16 +166,17 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
-  padding: 4px 16px 16px;
+  padding: 4px 10px 14px;
 }
 
 .ajout {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  padding: 16px;
-  border: 1px dashed var(--trait);
-  border-radius: 14px;
+  padding: 18px 16px;
+  border: 1px dashed var(--bord-verre);
+  border-radius: 20px;
+  background: var(--verre);
 }
 
 .formulaire {
@@ -163,12 +209,12 @@
   min-height: 52px;
   padding: 12px 14px;
   border: 1px solid var(--trait);
-  border-radius: 12px;
+  border-radius: 16px;
   background: var(--surface-champ);
   color: var(--blanc);
   font: inherit;
   font-size: 1rem;
-  color-scheme: dark;
+  color-scheme: inherit;
 }
 
 .champ textarea {
@@ -187,15 +233,14 @@
 .enregistrer {
   min-height: 52px;
   border: 0;
-  border-radius: 12px;
-  background: var(--rouge);
+  border-radius: 16px;
+  background: var(--rouge-degrade);
   color: #ffffff;
   font: inherit;
-  font-family: var(--police-annotation), system-ui, sans-serif;
-  font-size: 0.78rem;
+  font-family: var(--police-titre), system-ui, sans-serif;
+  font-size: 0.9rem;
   font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  box-shadow: var(--ombre-rouge);
   cursor: pointer;
   transition: filter var(--duree-courte) ease;
 }

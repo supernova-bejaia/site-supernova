@@ -21,10 +21,13 @@
   display: flex;
   flex-direction: column;
   gap: 18px;
-  padding: 20px;
-  border: 1px solid var(--trait);
-  border-radius: 18px;
+  padding: 18px;
+  border: 1px solid var(--bord-verre);
+  border-radius: 20px;
   background: var(--surface);
+  -webkit-backdrop-filter: var(--flou-verre);
+  backdrop-filter: var(--flou-verre);
+  box-shadow: var(--ombre-verre);
 }
 
 .champ {
@@ -43,14 +46,15 @@
 /* 16px minimum : en dessous, iOS zoome sur le champ. */
 .champ input {
   width: 100%;
-  min-height: 48px;
-  padding: 0 14px;
-  border: 1px solid var(--trait);
-  border-radius: 12px;
+  min-height: 52px;
+  padding: 0 16px;
+  border: 1px solid var(--bord-verre);
+  border-radius: 16px;
   background: var(--surface-champ);
   color: var(--blanc);
   font: inherit;
   font-size: 1rem;
+  box-shadow: inset 0 1px 0 var(--reflet);
 }
 
 .champ input::placeholder {
@@ -60,6 +64,7 @@
 .champ input:focus {
   outline: none;
   border-color: var(--rouge);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--rouge) 20%, transparent);
 }
 
 .champ input[aria-invalid="true"] {
@@ -118,30 +123,39 @@
   gap: 8px;
 }
 
+/* Choix en commande segmentée : l'option retenue en clair. */
 .choix {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--verre-fort);
 }
 
 .choix button {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  min-height: 44px;
-  padding: 0 14px;
-  border: 1px solid var(--trait);
-  border-radius: 12px;
+  min-height: 42px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 11px;
   background: none;
-  color: var(--blanc);
+  color: var(--texte-doux);
   font: inherit;
-  font-size: 0.9rem;
+  font-family: var(--police-titre), system-ui, sans-serif;
+  font-size: 0.82rem;
+  font-weight: 600;
   cursor: pointer;
+  transition: background-color var(--duree-courte) ease;
 }
 
 .choix button[aria-pressed="true"] {
-  border-color: var(--rouge);
-  background: var(--lueur);
+  background: var(--blanc);
+  color: var(--fond);
 }
 
 .pastille {
@@ -177,9 +191,12 @@
   justify-content: center;
   min-height: 340px;
   padding: clamp(18px, 4vw, 36px);
-  border: 1px solid var(--trait-rouge);
-  border-radius: 22px;
-  background: radial-gradient(circle at 50% 40%, var(--trait-rouge), transparent 65%), var(--fond-profond);
+  border: 1px solid var(--bord-verre);
+  border-radius: 20px;
+  background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--rouge) 22%, transparent), transparent 65%), var(--verre);
+  -webkit-backdrop-filter: var(--flou-verre);
+  backdrop-filter: var(--flou-verre);
+  box-shadow: var(--ombre-verre);
 }
 
 .qrApercu,
@@ -200,7 +217,13 @@
 }
 
 .actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
+  display: grid;
+  gap: 8px;
+}
+
+@media (min-width: 560px) {
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+  }
 }

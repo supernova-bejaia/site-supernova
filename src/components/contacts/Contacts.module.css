@@ -35,53 +35,111 @@
   width: 100%;
   min-height: 52px;
   padding: 12px 16px;
-  border: 1px solid var(--trait);
-  border-radius: 12px;
-  background: var(--surface-champ);
+  border: 1px solid var(--bord-verre);
+  border-radius: 16px;
+  background: var(--verre);
   color: var(--blanc);
   font: inherit;
   font-size: 1rem;
+  -webkit-backdrop-filter: var(--flou-verre);
+  backdrop-filter: var(--flou-verre);
+  box-shadow: inset 0 1px 0 var(--reflet);
 }
 
 .recherche input:focus {
   outline: none;
   border-color: var(--rouge);
-  box-shadow: 0 0 0 3px rgba(231, 14, 23, 0.25);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--rouge) 20%, transparent);
 }
 
 .compte {
+  margin: 2px 2px 0;
   color: var(--texte-discret);
-  font-family: var(--police-annotation), system-ui, sans-serif;
-  font-size: 0.74rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 0.84rem;
 }
 
 .vide {
-  padding: 24px 0;
+  padding: 22px 18px;
+  border: 1px solid var(--bord-verre);
+  border-radius: 20px;
+  background: var(--verre);
   color: var(--texte-doux);
+  text-align: center;
+  -webkit-backdrop-filter: var(--flou-verre);
+  backdrop-filter: var(--flou-verre);
 }
 
+/* Toutes les fiches dans une même carte de verre ; deux colonnes sur
+   ordinateur. */
 .lignes {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  padding: 6px;
   list-style: none;
+  border: 1px solid var(--bord-verre);
+  border-radius: 20px;
+  background: var(--verre);
+  -webkit-backdrop-filter: var(--flou-verre);
+  backdrop-filter: var(--flou-verre);
+  box-shadow: var(--ombre-verre);
+}
+
+.lignes li + li {
   border-top: 1px solid var(--trait);
+}
+
+@media (min-width: 1024px) {
+  .lignes {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 14px;
+  }
+
+  .lignes li:nth-child(2) {
+    border-top: 0;
+  }
 }
 
 .ligne {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 14px 4px;
-  border-bottom: 1px solid var(--trait);
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 10px;
+  border-radius: 14px;
   color: inherit;
-  transition: background var(--duree-courte) ease;
+  transition: background-color var(--duree-courte) ease;
 }
 
 .ligne:hover,
 .ligne:focus-visible {
-  background: var(--surface);
+  background: var(--verre-fort);
+}
+
+.initiales {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--bord-verre);
+  border-radius: 50%;
+  background: var(--verre-fort);
+  font-family: var(--police-titre), system-ui, sans-serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.initiales[data-partenaire] {
+  border: 0;
+  background: var(--rouge-degrade);
+  color: #ffffff;
+}
+
+.corpsLigne {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
 }
 
 .nomLigne {
@@ -89,13 +147,16 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  font-weight: 700;
-  font-size: 1.05rem;
+  font-size: 0.95rem;
+  font-weight: 600;
 }
 
 .sousTitre {
-  color: var(--texte-doux);
-  font-size: 0.92rem;
+  overflow: hidden;
+  color: var(--texte-discret);
+  font-size: 0.8rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .infosLigne {
@@ -103,34 +164,54 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 12px;
+  margin-top: 2px;
   color: var(--texte-discret);
-  font-size: 0.82rem;
+  font-size: 0.76rem;
 }
 
-.visibilite,
-.badgePartenaire {
-  padding: 2px 9px;
-  border: 1px solid var(--trait);
-  border-radius: 999px;
-  font-family: var(--police-annotation), system-ui, sans-serif;
-  font-size: 0.66rem;
+/* Visibilité : couleur + mot (et un cadenas pour « Privé »). */
+.visibilite {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: 11px;
+  background: var(--verre-fort);
+  color: var(--texte-doux);
+  font-size: 0.7rem;
   font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
 }
 
 .visibilite[data-visibilite="EQUIPE"] {
-  color: var(--blanc);
+  background: color-mix(in srgb, var(--ok) 15%, transparent);
+  color: var(--ok);
 }
 
-.visibilite[data-visibilite="PRIVE"] {
-  border-style: dashed;
+.visibilite[data-visibilite="RESTREINT"] {
+  background: color-mix(in srgb, var(--attention) 16%, transparent);
+  color: var(--attention);
+}
+
+.visibilite[data-visibilite="PRIVE"]::before {
+  content: "";
+  width: 11px;
+  height: 11px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='11' width='14' height='9' rx='2'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='11' width='14' height='9' rx='2'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
 .badgePartenaire {
-  border-color: var(--rouge);
-  color: var(--blanc);
-  background: rgba(231, 14, 23, 0.18);
+  padding: 2px 7px;
+  border-radius: 8px;
+  background: var(--rouge-degrade);
+  color: #ffffff;
+  font-family: var(--police-titre), system-ui, sans-serif;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 /* ---------- Formulaire ---------- */
@@ -289,9 +370,12 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 4px;
   padding: 4px;
-  border: 1px solid var(--trait);
+  border: 1px solid var(--bord-verre);
   border-radius: 14px;
   background: var(--surface);
+  -webkit-backdrop-filter: var(--flou-verre);
+  backdrop-filter: var(--flou-verre);
+  box-shadow: var(--ombre-verre);
 }
 
 .option {
@@ -479,11 +563,14 @@
   gap: 12px;
   min-height: 56px;
   padding: 8px 16px;
-  border: 1px solid var(--trait);
+  border: 1px solid var(--bord-verre);
   border-radius: 14px;
   background: var(--surface);
   color: var(--blanc);
   transition: border-color var(--duree-courte) ease;
+  -webkit-backdrop-filter: var(--flou-verre);
+  backdrop-filter: var(--flou-verre);
+  box-shadow: var(--ombre-verre);
 }
 
 .coordonnee:hover,
@@ -525,6 +612,9 @@
   border-left: 3px solid var(--rouge);
   background: var(--surface);
   color: var(--texte-doux);
+  -webkit-backdrop-filter: var(--flou-verre);
+  backdrop-filter: var(--flou-verre);
+  box-shadow: var(--ombre-verre);
 }
 
 .blocFiche {
@@ -588,9 +678,12 @@
   gap: 12px;
   min-height: 56px;
   padding: 8px 8px 8px 12px;
-  border: 1px solid var(--trait);
+  border: 1px solid var(--bord-verre);
   border-radius: 14px;
   background: var(--surface);
+  -webkit-backdrop-filter: var(--flou-verre);
+  backdrop-filter: var(--flou-verre);
+  box-shadow: var(--ombre-verre);
 }
 
 .accesMembre form {

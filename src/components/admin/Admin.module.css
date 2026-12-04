@@ -1,102 +1,159 @@
 /* Composants de l'espace équipe. */
 
-/* ---------- Indicateur ---------- */
+/* ---------- Indicateur : une carte de verre ---------- */
 
 .indicateur {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 18px 16px;
-  border: 1px solid var(--trait);
-  border-radius: 16px;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 104px;
+  padding: 14px;
+  border: 1px solid var(--bord-verre);
+  border-radius: 20px;
   background: var(--surface);
+  -webkit-backdrop-filter: var(--flou-verre);
+  backdrop-filter: var(--flou-verre);
+  box-shadow: var(--ombre-verre);
 }
 
-.indicateurAccent {
-  border-color: var(--trait-rouge);
-  background:
-    radial-gradient(100% 80% at 100% 0%, rgba(231, 14, 23, 0.2), transparent 70%),
-    var(--surface);
+.indicateur :global(.annotation) {
+  font-size: 0.66rem;
+  color: var(--texte-discret);
+}
+
+.indicateurAccent .valeur {
+  color: var(--rouge);
 }
 
 .valeur {
   font-family: var(--police-titre), system-ui, sans-serif;
-  font-weight: 900;
-  font-stretch: 112%;
-  font-size: clamp(2rem, 8vw, 3rem);
+  font-weight: 800;
+  font-size: clamp(1.75rem, 6vw, 2.4rem);
   font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
   line-height: 1;
 }
 
 .precision {
-  font-size: 0.85rem;
-  color: var(--texte-discret);
-}
-
-/* ---------- Tableau des inscriptions ---------- */
-
-.cadreTableau {
-  overflow-x: auto;
-  border: 1px solid var(--trait);
-  border-radius: 16px;
-}
-
-.tableau {
-  width: 100%;
-  min-width: 560px;
-  border-collapse: collapse;
-  font-size: 0.95rem;
-}
-
-.tableau th {
-  padding: 14px 16px;
-  border-bottom: 1px solid var(--trait);
-  background: var(--fond-profond);
-  font-family: var(--police-annotation), system-ui, sans-serif;
-  font-size: 0.72rem;
-  font-weight: 500;
-  letter-spacing: 0.16em;
-  text-align: left;
-  text-transform: uppercase;
+  font-size: 0.78rem;
+  line-height: 1.3;
   color: var(--texte-doux);
 }
 
-.tableau td {
-  padding: 13px 16px;
-  border-bottom: 1px solid var(--trait);
+/* ---------- Dernières inscriptions ---------- */
+
+.inscriptions {
+  padding: 6px;
+  border: 1px solid var(--bord-verre);
+  border-radius: 20px;
+  background: var(--surface);
+  -webkit-backdrop-filter: var(--flou-verre);
+  backdrop-filter: var(--flou-verre);
+  box-shadow: var(--ombre-verre);
 }
 
-.tableau tbody tr:last-child td {
-  border-bottom: 0;
+.inscriptions ul {
+  list-style: none;
 }
 
-.tableau tbody tr:hover {
-  background: rgba(243, 243, 243, 0.03);
+.inscription {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 6px 10px;
+}
+
+.inscription + .inscription,
+.suite .inscription:first-child {
+  border-top: 1px solid var(--trait);
+}
+
+.initiales {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--verre-fort);
+  font-family: var(--police-titre), system-ui, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.personne {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.personne strong {
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+
+.personne small {
+  color: var(--texte-discret);
+  font-size: 0.78rem;
 }
 
 .colonneDate {
+  font-size: 0.78rem;
   font-variant-numeric: tabular-nums;
-  color: var(--texte-doux);
+  color: var(--texte-discret);
   white-space: nowrap;
+}
+
+.suite summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  border-top: 1px solid var(--trait);
+  color: var(--texte-doux);
+  font-family: var(--police-titre), system-ui, sans-serif;
+  font-size: 0.84rem;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+
+.suite summary::-webkit-details-marker {
+  display: none;
+}
+
+.suite[open] summary {
+  display: none;
 }
 
 .vide {
   color: var(--texte-discret);
 }
 
-/* ---------- Répartition ---------- */
+/* ---------- Répartition : une carte de verre ---------- */
 
 .repartition {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--bord-verre);
+  border-radius: 20px;
+  background: var(--surface);
+  -webkit-backdrop-filter: var(--flou-verre);
+  backdrop-filter: var(--flou-verre);
+  box-shadow: var(--ombre-verre);
 }
 
 .titreRepartition {
-  font-family: var(--police-texte), system-ui, sans-serif;
+  font-family: var(--police-titre), system-ui, sans-serif;
   font-weight: 700;
   font-stretch: 100%;
-  font-size: 1rem;
+  font-size: 0.92rem;
   text-transform: none;
   letter-spacing: 0;
 }
@@ -105,13 +162,14 @@
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
+  font-size: 0.86rem;
 }
 
 .listeRepartition li {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 6px 12px;
+  gap: 4px 10px;
 }
 
 .nomRepartition {
@@ -119,6 +177,7 @@
 }
 
 .nombreRepartition {
+  font-family: var(--police-titre), system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
   font-weight: 700;
 }
@@ -127,7 +186,7 @@
   grid-column: 1 / -1;
   height: 6px;
   border-radius: 999px;
-  background: rgba(243, 243, 243, 0.08);
+  background: var(--verre-fort);
   overflow: hidden;
 }
 
@@ -135,7 +194,7 @@
   display: block;
   height: 100%;
   border-radius: 999px;
-  background: var(--rouge);
+  background: linear-gradient(90deg, #ff3b30, var(--rouge));
 }
 
 /* ---------- Formulaire de connexion ---------- */

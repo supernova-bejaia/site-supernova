@@ -120,6 +120,7 @@ Points d'attention demandés, vérifiés par les tests :
 
 1. Vérifier dans Supabase (Database → Migrations) que la dernière migration appliquée est `20261204073918_direction_modifier_fiche`. La migration remplace trois fonctions d'inscription par leur version du dépôt : une modification faite directement dans Supabase serait écrasée.
 2. **Appliquer la migration avant le code** (règle du README) : `supabase/migrations/20261204140000_audit_securite.sql`, depuis la CLI Supabase (`supabase db push`) ou l'éditeur SQL du tableau de bord. Le code reste compatible si la migration n'est pas encore appliquée (le message « trop de demandes » n'apparaît simplement jamais).
+   Puis `supabase/migrations/20261205120000_ressources_direction.sql` : les ressources utiles ne sont plus modifiables que par la direction. Sans elle, le site cache déjà les formulaires aux Head of, mais la base les laisse encore écrire. Annulation : `supabase/annulations/20261205120000_ressources_direction_annuler.sql`.
 3. Fusionner la pull request.
 
 ### Revenir en arrière

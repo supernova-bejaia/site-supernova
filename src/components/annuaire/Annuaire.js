@@ -4,6 +4,7 @@ import { useDeferredValue, useMemo, useState } from "react";
 import Link from "next/link";
 import { normaliserNom } from "@/lib/validation-contact";
 import { libelleFonction } from "@/lib/profil";
+import Icone from "@/components/admin/Icone";
 import styles from "./Annuaire.module.css";
 
 // Annuaire : recherche, filtres et tri, entièrement dans le navigateur
@@ -342,7 +343,7 @@ export default function Annuaire({ personnes, filtres = [], tris = ["nom"], depa
                 </span>
                 <span className={styles.infos}>
                   {p.cercle && (
-                    <span className={styles.badge} data-cercle={p.cercle}>
+                    <span className={styles.badge} data-cercle={p.cercle} data-attente={p.enAttente || undefined}>
                       {p.cercle === "NOYAU" ? "Noyau" : "Orbite"}
                       {p.enAttente ? " · à renouveler" : p.actif === false ? " · terminée" : ""}
                     </span>
@@ -361,9 +362,7 @@ export default function Annuaire({ personnes, filtres = [], tris = ["nom"], depa
                     {[p.departement, p.etablissement, p.filiere, p.annee].filter(Boolean).join(" · ")}
                   </span>
                 </span>
-                <span className={styles.fleche} aria-hidden="true">
-                  →
-                </span>
+                <Icone nom="chevron" className={styles.fleche} />
               </Link>
             </li>
           ))}

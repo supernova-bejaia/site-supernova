@@ -6,10 +6,12 @@ import { listerEvenements, listerMesEvenements } from "@/services/evenements-adm
 //   brouillons : mes articles et événements encore en brouillon (tout le
 //                monde) ;
 //   aTraiter   : ce qui attend une décision (Head of et plus) : brouillons
-//                de toute l'équipe, photos envoyées pas encore validées.
+//                de toute l'équipe, photos envoyées pas encore validées ;
+//   prochain   : le prochain événement publié, avec ses inscrits (tout le
+//                monde), ou null.
 //
 // La base ne renvoie de toute façon que ce que le compte a le droit de lire.
-export async function obtenirAccueil(supabase, { voirATraiter }) {
+export async function obtenirAccueil(supabase, { voirATraiter, maintenant = new Date() }) {
   const [articles, mesArticles, evenements, mesEvenements, photos] = await Promise.all([
     listerArticles(supabase),
     listerMesArticles(supabase),
@@ -27,6 +29,7 @@ export async function obtenirAccueil(supabase, { voirATraiter }) {
       .map((evenement) => ({
         type: "Événement",
         titre: evenement.titre,
+        debut: evenement.debut,
         lien: `/admin/evenements/${evenement.id_evenement}`,
       })),
     ...articlesBrouillon
@@ -38,8 +41,21 @@ export async function obtenirAccueil(supabase, { voirATraiter }) {
       })),
   ];
 
+  // Le plus proche des événements publiés à venir (la liste va du plus
+  // récent au plus ancien).
+  const prochain =
+    evenements
+      .filter((evenement) => evenement.statut === "PUBLIE" && new Date(evenement.debut) >= maintenant)
+      .at(-1) ?? null;
+
   return {
     brouillons,
+    prochain: prochain && {
+      titre: prochain.titre,
+      debut: prochain.debut,
+      nombreInscrits: prochain.nombreInscrits,
+      lien: `/admin/evenements/${prochain.id_evenement}/inscrits`,
+    },
     aTraiter: voirATraiter
       ? {
           evenements: evenementsBrouillon.length,

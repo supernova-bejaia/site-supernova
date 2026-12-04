@@ -114,3 +114,10 @@ export function dateCourte(horodatage) {
     year: "numeric",
   }).format(new Date(horodatage));
 }
+
+// Nombre de jours du calendrier entre aujourd'hui et un horodatage, à
+// l'heure de Béjaïa : 0 aujourd'hui, 1 demain, -1 hier.
+export function joursAvant(horodatage, maintenant = new Date()) {
+  const jour = (texte) => Date.parse(`${texte}T00:00:00Z`);
+  return Math.round((jour(partiesDate(horodatage).date) - jour(aujourdhui(maintenant))) / 86_400_000);
+}

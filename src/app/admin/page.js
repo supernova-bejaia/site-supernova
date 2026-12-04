@@ -6,9 +6,10 @@ import { titrePrincipal } from "@/lib/profil";
 import { lireMonProfil } from "@/services/profil";
 import { obtenirAccueil } from "@/services/accueil";
 import { obtenirTableauDeBord } from "@/services/tableau-de-bord";
-import { dateLongue } from "@/lib/dates";
+import { dateLongue, horaire, joursAvant, partiesDate } from "@/lib/dates";
+import Icone from "@/components/admin/Icone";
 import Indicateur from "@/components/admin/Indicateur";
-import TableauInscriptions from "@/components/admin/TableauInscriptions";
+import DernieresInscriptions from "@/components/admin/DernieresInscriptions";
 import Repartition from "@/components/admin/Repartition";
 import BoutonInstallation from "@/components/admin/BoutonInstallation";
 import Source from "@/components/admin/Source";
@@ -19,13 +20,15 @@ export const metadata = {
   title: "Tableau de bord — Espace équipe",
 };
 
-// Tableau de bord de l'espace équipe, propre à chaque membre du Noyau.
+// Tableau de bord de l'espace équipe (« poste de pilotage »), propre à
+// chaque membre du Noyau.
 //
 // Peu de choses à l'écran, dans l'ordre où on en a besoin :
 //   1. les actions fréquentes (ajouter un contact, créer un brouillon) ;
 //   2. Head of et plus : ce qui attend une décision ;
-//   3. mes brouillons ;
-//   4. Head of et plus : les chiffres de l'Orbite.
+//   3. le prochain événement publié et ses inscrits ;
+//   4. mes brouillons ;
+//   5. Head of et plus : les chiffres de l'Orbite.
 // Le reste (modifier, publier, supprimer…) se fait depuis chaque outil,
 // qui n'affiche que les actions permises au compte connecté.
 //
@@ -55,8 +58,8 @@ async function Accueil() {
   ]);
 
   return (
-    <>
-      <header className={styles.entete}>
+    <div className={accueil.tableau} data-head-of={headOf || undefined}>
+      <header className={accueil.salut}>
         <div className={styles.titres}>
           <p className="annotation">{profil ? titrePrincipal(profil) : "Espace équipe"}</p>
           <h1 className={styles.titre}>
@@ -74,36 +77,55 @@ async function Accueil() {
 
       {/* ---------- Actions fréquentes ---------- */}
       <nav className={accueil.actions} aria-label="Actions rapides">
-        <Link href="/admin/contacts/nouveau" prefetch={false} className="bouton">
+        <Link href="/admin/contacts/nouveau" prefetch={false} className={`${accueil.action} ${accueil.principale}`}>
+          <Icone nom="contacts" />
           Ajouter un contact
         </Link>
-        <Link href="/admin/evenements/nouveau" prefetch={false} className="bouton bouton-secondaire">
+        <Link href="/admin/evenements/nouveau" prefetch={false} className={accueil.action}>
+          <Icone nom="evenements" />
           Créer un événement
         </Link>
-        <Link href="/admin/articles/nouveau" prefetch={false} className="bouton bouton-secondaire">
+        <Link href="/admin/articles/nouveau" prefetch={false} className={accueil.action}>
+          <Icone nom="articles" />
           Écrire un article
         </Link>
       </nav>
 
       {!donnees ? (
-        <p className={styles.erreur} role="alert">
+        <p className={`${styles.erreur} ${accueil.pleineLargeur}`} role="alert">
           Les données n&apos;ont pas pu être chargées. Rechargez la page dans un instant.
         </p>
       ) : (
         <>
           {donnees.aTraiter && <ATraiter elements={donnees.aTraiter} />}
+          <ProchainEvenement evenement={donnees.prochain} />
           <MesBrouillons brouillons={donnees.brouillons} />
         </>
       )}
 
       {headOf && <ChiffresOrbite supabase={supabase} />}
-    </>
+    </div>
+  );
+}
+
+// Une puce d'état : couleur + icône + mot, jamais la couleur seule.
+function Pastille({ ton, icone, children }) {
+  return (
+    <span className={accueil.pastille} data-ton={ton}>
+      {icone && <Icone nom={icone} taille={12} />}
+      {children}
+    </span>
   );
 }
 
 // ---------- À traiter (Head of et plus) ----------
 function ATraiter({ elements }) {
   const lignes = [
+    {
+      nombre: elements.photos,
+      texte: elements.photos > 1 ? "photos à valider" : "photo à valider",
+      lien: "/admin/evenements",
+    },
     {
       nombre: elements.evenements,
       texte: elements.evenements > 1 ? "événements en brouillon" : "événement en brouillon",
@@ -114,64 +136,143 @@ function ATraiter({ elements }) {
       texte: elements.articles > 1 ? "articles en brouillon" : "article en brouillon",
       lien: "/admin/articles",
     },
-    {
-      nombre: elements.photos,
-      texte: elements.photos > 1 ? "photos à valider" : "photo à valider",
-      lien: "/admin/evenements",
-    },
   ].filter((ligne) => ligne.nombre > 0);
+  const total = lignes.reduce((somme, ligne) => somme + ligne.nombre, 0);
 
   return (
-    <section className={accueil.bloc} aria-labelledby="titre-a-traiter">
+    <section className={`${accueil.bloc} ${accueil.blocTraiter}`} aria-labelledby="titre-a-traiter">
       <h2 id="titre-a-traiter" className={accueil.titreBloc}>
         À traiter
       </h2>
       <Source>compté dans la base : brouillons de toute l&apos;équipe, photos envoyées pas encore validées</Source>
       {lignes.length ? (
-        <ul className={accueil.liste}>
-          {lignes.map((ligne) => (
-            <li key={ligne.texte}>
-              <Link href={ligne.lien} prefetch={false} className={accueil.ligne}>
-                <span className={accueil.nombre}>{ligne.nombre}</span>
-                <span>{ligne.texte}</span>
-                <span className={accueil.fleche} aria-hidden="true">
-                  →
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <div className={accueil.carte}>
+          <div className={accueil.total}>
+            <p>
+              <b>{total}</b>
+              <span>{total > 1 ? "éléments attendent une décision" : "élément attend une décision"}</span>
+            </p>
+            <Pastille ton="attention" icone="alerte">
+              À décider
+            </Pastille>
+          </div>
+          <ul className={accueil.liste}>
+            {lignes.map((ligne) => (
+              <li key={ligne.texte}>
+                <Link href={ligne.lien} prefetch={false} className={accueil.ligne}>
+                  <span className={accueil.nombre}>{ligne.nombre}</span>
+                  <span className={accueil.texteLigne}>{ligne.texte}</span>
+                  <Icone nom="chevron" className={accueil.chevron} />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
       ) : (
-        <p className={accueil.calme}>Rien en attente.</p>
+        <p className={`${accueil.carte} ${accueil.calme}`}>
+          <Pastille ton="ok" icone="coche">
+            À jour
+          </Pastille>
+          Rien en attente.
+        </p>
       )}
     </section>
+  );
+}
+
+// ---------- Prochain événement publié (tout le monde) ----------
+function ProchainEvenement({ evenement }) {
+  const jours = evenement ? joursAvant(evenement.debut) : null;
+  const { date, heure } = evenement ? partiesDate(evenement.debut) : {};
+
+  return (
+    <section className={`${accueil.bloc} ${accueil.blocProchain}`} aria-labelledby="titre-prochain">
+      <div className={accueil.enteteBloc}>
+        <h2 id="titre-prochain" className={accueil.titreBloc}>
+          Prochain événement
+        </h2>
+        <Link href="/admin/evenements" prefetch={false} className={accueil.tous}>
+          Tous
+        </Link>
+      </div>
+      <Source>événements publiés à venir ; inscrits via le formulaire du site</Source>
+      {evenement ? (
+        <Link href={evenement.lien} prefetch={false} className={`${accueil.carte} ${accueil.evenement}`}>
+          <span className={accueil.hautEvenement}>
+            <span>
+              <strong>{evenement.titre}</strong>
+              <small>
+                {dateLongue(date)} · {horaire(heure)}
+              </small>
+            </span>
+            <span
+              className={accueil.compteRebours}
+              aria-label={jours === 0 ? "Aujourd'hui" : `Dans ${jours} jour${jours > 1 ? "s" : ""}`}
+            >
+              {jours === 0 ? "Auj." : `J–${jours}`}
+            </span>
+          </span>
+          <span className={accueil.piedEvenement}>
+            <b>
+              {evenement.nombreInscrits}
+              <span>inscrit{evenement.nombreInscrits > 1 ? "s" : ""}</span>
+            </b>
+            <Pastille ton="neutre">Voir les inscrits</Pastille>
+          </span>
+        </Link>
+      ) : (
+        <p className={`${accueil.carte} ${accueil.calme}`}>Aucun événement publié à venir.</p>
+      )}
+    </section>
+  );
+}
+
+// Un brouillon d'événement dont la date approche : à finir vite.
+function Echeance({ debut }) {
+  if (!debut) return <Icone nom="chevron" className={accueil.chevron} />;
+  const jours = joursAvant(debut);
+  if (jours < 0)
+    return (
+      <Pastille ton="alerte" icone="horloge">
+        Date passée
+      </Pastille>
+    );
+  if (jours > 7) return <Icone nom="chevron" className={accueil.chevron} />;
+  return (
+    <Pastille ton="alerte" icone="horloge">
+      {jours === 0 ? "Aujourd'hui" : jours === 1 ? "Demain" : `Dans ${jours} j`}
+    </Pastille>
   );
 }
 
 // ---------- Mes brouillons (tout le monde) ----------
 function MesBrouillons({ brouillons }) {
   return (
-    <section className={accueil.bloc} aria-labelledby="titre-brouillons">
+    <section className={`${accueil.bloc} ${accueil.blocBrouillons}`} aria-labelledby="titre-brouillons">
       <h2 id="titre-brouillons" className={accueil.titreBloc}>
         Mes brouillons
       </h2>
       <Source>vos événements et articles encore en brouillon</Source>
       {brouillons.length ? (
-        <ul className={accueil.liste}>
+        <ul className={`${accueil.carte} ${accueil.liste}`}>
           {brouillons.map((brouillon) => (
             <li key={brouillon.lien}>
               <Link href={brouillon.lien} prefetch={false} className={accueil.ligne}>
-                <span className={accueil.type}>{brouillon.type}</span>
-                <span className={accueil.titreLigne}>{brouillon.titre}</span>
-                <span className={accueil.fleche} aria-hidden="true">
-                  →
+                <span className={accueil.texteLigne}>
+                  <span className={accueil.type}>{brouillon.type}</span>
+                  {brouillon.titre}
                 </span>
+                {brouillon.type === "Événement" ? (
+                  <Echeance debut={brouillon.debut} />
+                ) : (
+                  <Icone nom="chevron" className={accueil.chevron} />
+                )}
               </Link>
             </li>
           ))}
         </ul>
       ) : (
-        <p className={accueil.calme}>Aucun brouillon en cours.</p>
+        <p className={`${accueil.carte} ${accueil.calme}`}>Aucun brouillon en cours.</p>
       )}
     </section>
   );
@@ -185,21 +286,23 @@ async function ChiffresOrbite({ supabase }) {
   } catch (erreur) {
     console.error("Chiffres de l'Orbite indisponibles :", erreur.message);
     return (
-      <p className={styles.erreur} role="alert">
+      <p className={`${styles.erreur} ${accueil.pleineLargeur}`} role="alert">
         Les chiffres de l&apos;Orbite n&apos;ont pas pu être chargés.
       </p>
     );
   }
 
   if (!donnees.saison) {
-    return <p className={styles.vide}>Aucune saison n&apos;est active pour le moment.</p>;
+    return (
+      <p className={`${styles.vide} ${accueil.pleineLargeur}`}>Aucune saison n&apos;est active pour le moment.</p>
+    );
   }
 
   return (
     <>
-      <section className={styles.section} aria-labelledby="titre-orbite">
-        <h2 id="titre-orbite" className="annotation annotation-section">
-          <span className="numero">01</span> Orbite · {donnees.saison.nom}
+      <section className={`${accueil.bloc} ${accueil.pleineLargeur}`} aria-labelledby="titre-orbite">
+        <h2 id="titre-orbite" className={accueil.titreBloc}>
+          Orbite · {donnees.saison.nom}
         </h2>
         <p className={styles.saison}>Saison commencée le {dateLongue(donnees.saison.date_debut)}</p>
         <Source>formulaire « Rejoindre » du site : adhésions de la saison active</Source>
@@ -225,17 +328,17 @@ async function ChiffresOrbite({ supabase }) {
         </dl>
       </section>
 
-      <section className={styles.section} aria-labelledby="titre-inscriptions">
-        <h2 id="titre-inscriptions" className="annotation annotation-section">
-          <span className="numero">02</span> Dernières inscriptions
+      <section className={`${accueil.bloc} ${accueil.blocInscriptions}`} aria-labelledby="titre-inscriptions">
+        <h2 id="titre-inscriptions" className={accueil.titreBloc}>
+          Dernières inscriptions
         </h2>
         <Source>formulaire « Rejoindre » du site, les plus récentes d&apos;abord</Source>
-        <TableauInscriptions lignes={donnees.dernieresInscriptions} />
+        <DernieresInscriptions lignes={donnees.dernieresInscriptions} />
       </section>
 
-      <section className={styles.section} aria-labelledby="titre-repartition">
-        <h2 id="titre-repartition" className="annotation annotation-section">
-          <span className="numero">03</span> Répartition des membres Orbite
+      <section className={`${accueil.bloc} ${accueil.blocRepartition}`} aria-labelledby="titre-repartition">
+        <h2 id="titre-repartition" className={accueil.titreBloc}>
+          Répartition des membres Orbite
         </h2>
         <Source>réponses au formulaire « Rejoindre » : établissement et centres d&apos;intérêt</Source>
         <div className={styles.grilleRepartitions}>

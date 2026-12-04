@@ -1,10 +1,14 @@
 import { Suspense } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { verifierAccesAdmin } from "@/lib/acces-admin";
+import { NIVEAUX } from "@/lib/droits";
+import { iconeRessource } from "@/lib/icone-ressource";
 import { CATEGORIES } from "@/lib/validation-ressource";
 import { lireMonProfil } from "@/services/profil";
 import { listerRessources } from "@/services/ressources";
 import { ajouterRessource, modifierRessource, supprimerRessource } from "@/actions/ressources";
+import Icone from "@/components/admin/Icone";
 import pageStyles from "../admin.module.css";
 import articlesStyles from "@/components/admin/Articles.module.css";
 import styles from "@/components/admin/Ressources.module.css";
@@ -13,9 +17,10 @@ export const metadata = {
   title: "Ressources utiles — Espace équipe",
 };
 
-// Niveau à partir duquel on modifie les liens (2 : Head of et plus). Sert
-// seulement à afficher les formulaires : la base refuse le reste.
-const NIVEAU_GESTION = 2;
+// Niveau à partir duquel on modifie les liens : la direction (migration
+// ressources_direction). Sert seulement à afficher les formulaires : la
+// base refuse le reste.
+const NIVEAU_GESTION = NIVEAUX.DIRECTION;
 
 const NOTIFICATIONS = {
   ajoutee: "Lien ajouté.",
@@ -25,13 +30,12 @@ const NOTIFICATIONS = {
 
 const ERREURS = {
   saisie: "Le lien n'a pas été enregistré : vérifiez le titre et l'adresse (elle doit commencer par https://).",
-  droits: "Seuls les Head of et la direction peuvent modifier les ressources.",
+  droits: "Seule la direction peut modifier les ressources.",
   erreur: "L'opération n'a pas pu être faite. Réessayez dans un instant.",
 };
 
-// Les liens utiles de l'association, rangés par catégorie. Toute l'équipe
-// les consulte ; les Head of et la direction les ajoutent, les modifient
-// et les suppriment.
+// Les liens utiles du collectif, rangés par catégorie. Toute l'équipe
+// les consulte ; la direction les ajoute, les modifie et les supprime.
 export default function PageRessources({ searchParams }) {
   return (
     <div className={`conteneur ${pageStyles.page}`}>
@@ -130,13 +134,16 @@ async function Ressources({ searchParams }) {
                       rel="noopener noreferrer"
                       className={styles.lien}
                     >
-                      <span className={styles.titre}>{ressource.titre}</span>
-                      {ressource.description && (
-                        <span className={styles.description}>{ressource.description}</span>
-                      )}
-                      <span className={styles.domaine}>
-                        {domaine(ressource.url)} <span aria-hidden="true">↗</span>
-                        <span className={styles.masque}> (s&apos;ouvre dans un nouvel onglet)</span>
+                      <IconeRessource url={ressource.url} titre={ressource.titre} />
+                      <span className={styles.texte}>
+                        <span className={styles.titre}>{ressource.titre}</span>
+                        {ressource.description && (
+                          <span className={styles.description}>{ressource.description}</span>
+                        )}
+                        <span className={styles.domaine}>
+                          {domaine(ressource.url)} <span aria-hidden="true">↗</span>
+                          <span className={styles.masque}> (s&apos;ouvre dans un nouvel onglet)</span>
+                        </span>
                       </span>
                     </a>
                     {peutGerer && <GestionRessource ressource={ressource} />}
@@ -165,7 +172,24 @@ async function Ressources({ searchParams }) {
   );
 }
 
-// Modifier ou supprimer un lien (Head of et plus), replié sous le lien.
+// L'icône d'un lien, déduite de son adresse (lib/icone-ressource.js) :
+// les logos de Drive et d'Instagram, sinon une icône au trait colorée.
+const TRAITS = { document: "document", site: "globe", lien: "ressources" };
+
+function IconeRessource({ url, titre }) {
+  const sorte = iconeRessource(url, titre);
+  return (
+    <span className={styles.icone} data-sorte={sorte} aria-hidden="true">
+      {sorte === "drive" || sorte === "instagram" ? (
+        <Image src={`/icones/${sorte}.png`} alt="" width={24} height={24} />
+      ) : (
+        <Icone nom={TRAITS[sorte]} />
+      )}
+    </span>
+  );
+}
+
+// Modifier ou supprimer un lien (direction), replié sous le lien.
 function GestionRessource({ ressource }) {
   return (
     <details className={styles.gestion}>

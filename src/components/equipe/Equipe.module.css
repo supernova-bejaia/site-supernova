@@ -64,10 +64,13 @@
   display: flex;
   flex-direction: column;
   list-style: none;
-  border: 1px solid var(--trait);
+  border: 1px solid var(--bord-verre);
   border-radius: 16px;
   background: var(--surface);
   overflow: hidden;
+  -webkit-backdrop-filter: var(--flou-verre);
+  backdrop-filter: var(--flou-verre);
+  box-shadow: var(--ombre-verre);
 }
 
 .lignes li + li,

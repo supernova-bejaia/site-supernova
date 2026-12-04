@@ -7,8 +7,14 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding-top: 40px;
+  padding-top: 20px;
   padding-bottom: 24px;
+}
+
+@media (min-width: 1024px) {
+  .page {
+    padding-top: 32px;
+  }
 }
 
 .chargement,
@@ -29,8 +35,15 @@
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 20px;
+  gap: 16px;
   padding-bottom: 24px;
+}
+
+/* Téléphone : l'action principale de la page sur toute la largeur. */
+@media (max-width: 759px) {
+  .entete > :global(.bouton) {
+    width: 100%;
+  }
 }
 
 .titres {
@@ -79,38 +92,46 @@
 .grilleIndicateurs {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: 8px;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 760px) {
   .grilleIndicateurs {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 16px;
+    gap: 12px;
   }
 }
 
+/* Deux chiffres de plus, en pastilles de verre. */
 .complements {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 32px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
 }
 
 .complements div {
   display: flex;
-  align-items: baseline;
+  align-items: center;
+  justify-content: space-between;
   gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--bord-verre);
+  border-radius: 16px;
+  background: var(--surface);
+  -webkit-backdrop-filter: var(--flou-verre);
+  backdrop-filter: var(--flou-verre);
+  box-shadow: inset 0 1px 0 var(--reflet);
 }
 
 .complements dt {
-  font-family: var(--police-annotation), system-ui, sans-serif;
-  font-size: 0.74rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--texte-discret);
+  font-size: 0.82rem;
+  color: var(--texte-doux);
 }
 
 .complements dd {
-  font-weight: 700;
+  font-family: var(--police-titre), system-ui, sans-serif;
+  font-size: 1.1rem;
+  font-weight: 800;
 }
 
 .nonSuivi {
@@ -121,13 +142,13 @@
 .grilleRepartitions {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 32px;
+  gap: 8px;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 760px) {
   .grilleRepartitions {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 48px;
+    gap: 12px;
   }
 }
 

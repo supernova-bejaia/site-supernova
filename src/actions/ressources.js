@@ -11,7 +11,7 @@ import {
 } from "@/services/ressources";
 
 // Server Actions des ressources utiles (espace équipe). Chacune revérifie
-// la session ; la base vérifie que le compte est celui d'un Head of ou de la direction.
+// la session ; la base vérifie que le compte est celui de la direction.
 
 const CHEMIN = "/admin/ressources";
 const FORMAT_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

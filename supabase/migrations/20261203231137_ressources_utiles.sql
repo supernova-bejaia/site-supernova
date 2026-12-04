@@ -1,7 +1,7 @@
 -- =====================================================================
 -- Supernova — Migration : ressources utiles
 --
--- Objectif : rassembler dans l'espace équipe les liens de l'association
+-- Objectif : rassembler dans l'espace équipe les liens du collectif
 -- (Drive, site, Instagram, documents de référence), sans faire sortir
 -- de l'espace équipe. Les liens sont dans la base et non dans le code :
 -- le dépôt est public.
