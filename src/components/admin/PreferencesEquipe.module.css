@@ -1,0 +1,40 @@
+.preferences {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.theme,
+.case {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--texte-doux);
+  font: inherit;
+  font-size: 0.88rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.theme:hover,
+.case:hover {
+  color: var(--blanc);
+}
+
+.theme span {
+  width: 18px;
+  text-align: center;
+  font-size: 1rem;
+}
+
+.case input {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  accent-color: var(--rouge);
+}

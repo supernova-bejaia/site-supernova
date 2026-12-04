@@ -16,6 +16,7 @@ import { dateEnLettres } from "@/lib/dates";
 import { OUTILS, appliquerEntree, appliquerOutil } from "./outils-markdown";
 import lecture from "@/components/articles/Articles.module.css";
 import styles from "./Articles.module.css";
+import espace from "./Espace.module.css";
 
 const ETAT_INITIAL = { ok: false, message: "", erreurs: {} };
 
@@ -466,7 +467,7 @@ export default function FormulaireArticle({ article = null, droits }) {
               Aperçu en direct
             </p>
 
-            <div className={styles.cadreApercu}>
+            <div className={`${styles.cadreApercu} ${espace.themeSombre}`}>
               <div className={lecture.entete}>
                 <p className={`annotation ${lecture.meta}`}>
                   <span>

@@ -3,6 +3,7 @@ import { verifierAccesAdmin } from "@/lib/acces-admin";
 import { listerDepartements, listerEquipe } from "@/services/equipe";
 import Annuaire from "@/components/annuaire/Annuaire";
 import styles from "../admin.module.css";
+import Source from "@/components/admin/Source";
 
 export const metadata = {
   title: "Équipe — Espace équipe",
@@ -40,6 +41,7 @@ async function Equipe() {
         <div className={styles.titres}>
           <p className="annotation">Noyau</p>
           <h1 className={styles.titre}>Équipe</h1>
+          <Source manuel>fonctions et départements attribués par la direction</Source>
         </div>
       </header>
 

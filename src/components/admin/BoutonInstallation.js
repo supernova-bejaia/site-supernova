@@ -1,7 +1,12 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
-import { abonnerInvitation, lireInvitation, proposerInstallation } from "@/lib/installation";
+import {
+  abonnerInvitation,
+  installationMemorisee,
+  lireInvitation,
+  proposerInstallation,
+} from "@/lib/installation";
 import styles from "./BoutonInstallation.module.css";
 
 // L'espace équipe est-il déjà installé, et sommes-nous sur iPhone ?
@@ -10,6 +15,7 @@ function lireEnvironnement() {
   const installee =
     window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
   if (installee) return "installee";
+  if (installationMemorisee()) return "memorisee";
   const iphone =
     /iphone|ipad|ipod/i.test(window.navigator.userAgent) ||
     (window.navigator.platform === "MacIntel" && window.navigator.maxTouchPoints > 1);
@@ -27,9 +33,12 @@ const neRienEcouter = () => () => {};
 //     la propose ;
 //   - iPhone : Apple ne laisse pas un site lancer l'installation ; le
 //     bouton montre les gestes à faire dans Safari.
-// Rien ne s'affiche si l'application est déjà installée, ou si le
-// navigateur ne permet pas l'installation.
-export default function BoutonInstallation() {
+// Rien ne s'affiche si le navigateur ne permet pas l'installation, ou si
+// l'application est déjà installée : on y est, ou elle a été installée sur
+// l'un des appareils du compte (dejaInstallee, lu sur le serveur) ou depuis
+// ce navigateur. Exception : si Chrome propose quand même l'installation,
+// c'est que l'application a été désinstallée, et le bouton revient.
+export default function BoutonInstallation({ dejaInstallee = false }) {
   const environnement = useSyncExternalStore(neRienEcouter, lireEnvironnement, () => "serveur");
   const invitation = useSyncExternalStore(abonnerInvitation, lireInvitation, () => null);
   const [installee, setInstallee] = useState(false);
@@ -40,6 +49,7 @@ export default function BoutonInstallation() {
   }
 
   if (installee || environnement === "installee" || environnement === "serveur") return null;
+  if (!invitation && (dejaInstallee || environnement === "memorisee")) return null;
   const iphone = environnement === "iphone";
   if (!invitation && !iphone) return null;
 

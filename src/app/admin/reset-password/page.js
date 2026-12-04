@@ -11,7 +11,7 @@ export const metadata = {
 // session, et cette page n'appelle pas le contrôle d'accès.
 export default function PageNouveauMotDePasse() {
   return (
-    <div className={`conteneur ${styles.pageConnexion}`}>
+    <div className={`conteneur ecran-connexion ${styles.pageConnexion}`}>
       <div className={styles.carteConnexion}>
         <p className="annotation">Espace équipe</p>
         <h1 className={styles.titreConnexion}>Nouveau mot de passe</h1>

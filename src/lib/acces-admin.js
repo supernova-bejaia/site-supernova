@@ -16,7 +16,8 @@ export const PAGE_CONNEXION = "/admin/connexion";
 // Sinon, la personne est renvoyée vers la page de connexion. Même si ce
 // contrôle était contourné, la base refuserait de livrer les données.
 //
-// Renvoie le client Supabase de la session, l'email du compte et son niveau.
+// Renvoie le client Supabase de la session, l'email du compte, son niveau,
+// et si l'application est déjà installée sur l'un de ses appareils.
 export async function verifierAccesAdmin() {
   const supabase = await creerClientSession();
 
@@ -33,7 +34,13 @@ export async function verifierAccesAdmin() {
     redirect(`${PAGE_CONNEXION}?acces=refuse`);
   }
 
-  return { supabase, email: claims.email ?? "", niveau };
+  return {
+    supabase,
+    email: claims.email ?? "",
+    niveau,
+    // Préférence d'affichage (voir actions/application.js), pas un droit.
+    applicationInstallee: claims.user_metadata?.application_installee === true,
+  };
 }
 
 // Même contrôle, mais sans redirection : renvoie { supabase, niveau } si

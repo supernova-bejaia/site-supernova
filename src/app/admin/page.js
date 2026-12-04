@@ -11,6 +11,7 @@ import Indicateur from "@/components/admin/Indicateur";
 import TableauInscriptions from "@/components/admin/TableauInscriptions";
 import Repartition from "@/components/admin/Repartition";
 import BoutonInstallation from "@/components/admin/BoutonInstallation";
+import Source from "@/components/admin/Source";
 import styles from "./admin.module.css";
 import accueil from "./Accueil.module.css";
 
@@ -42,7 +43,7 @@ export default function PageAccueil() {
 
 async function Accueil() {
   // Contrôle d'accès, avant toute lecture (redirige si refusé).
-  const { supabase, niveau } = await verifierAccesAdmin();
+  const { supabase, niveau, applicationInstallee } = await verifierAccesAdmin();
   const headOf = niveau >= NIVEAUX.HEAD_OF;
 
   const [profil, donnees] = await Promise.all([
@@ -58,9 +59,17 @@ async function Accueil() {
       <header className={styles.entete}>
         <div className={styles.titres}>
           <p className="annotation">{profil ? titrePrincipal(profil) : "Espace équipe"}</p>
-          <h1 className={styles.titre}>{profil ? `Bonjour ${profil.prenom}` : "Tableau de bord"}</h1>
+          <h1 className={styles.titre}>
+            {profil ? (
+              <>
+                Bonjour <span className="accent">{profil.prenom}.</span>
+              </>
+            ) : (
+              "Tableau de bord"
+            )}
+          </h1>
         </div>
-        <BoutonInstallation />
+        <BoutonInstallation dejaInstallee={applicationInstallee} />
       </header>
 
       {/* ---------- Actions fréquentes ---------- */}
@@ -117,6 +126,7 @@ function ATraiter({ elements }) {
       <h2 id="titre-a-traiter" className={accueil.titreBloc}>
         À traiter
       </h2>
+      <Source>compté dans la base : brouillons de toute l&apos;équipe, photos envoyées pas encore validées</Source>
       {lignes.length ? (
         <ul className={accueil.liste}>
           {lignes.map((ligne) => (
@@ -145,6 +155,7 @@ function MesBrouillons({ brouillons }) {
       <h2 id="titre-brouillons" className={accueil.titreBloc}>
         Mes brouillons
       </h2>
+      <Source>vos événements et articles encore en brouillon</Source>
       {brouillons.length ? (
         <ul className={accueil.liste}>
           {brouillons.map((brouillon) => (
@@ -191,6 +202,7 @@ async function ChiffresOrbite({ supabase }) {
           <span className="numero">01</span> Orbite · {donnees.saison.nom}
         </h2>
         <p className={styles.saison}>Saison commencée le {dateLongue(donnees.saison.date_debut)}</p>
+        <Source>formulaire « Rejoindre » du site : adhésions de la saison active</Source>
         <div className={styles.grilleIndicateurs}>
           <Indicateur libelle="Membres Orbite" valeur={donnees.membresOrbite} precision="Saison en cours" accent />
           <Indicateur libelle="7 derniers jours" valeur={donnees.inscriptions7Jours} precision="Nouvelles inscriptions" />
@@ -213,6 +225,7 @@ async function ChiffresOrbite({ supabase }) {
         <h2 id="titre-inscriptions" className="annotation annotation-section">
           <span className="numero">02</span> Dernières inscriptions
         </h2>
+        <Source>formulaire « Rejoindre » du site, les plus récentes d&apos;abord</Source>
         <TableauInscriptions lignes={donnees.dernieresInscriptions} />
       </section>
 
@@ -220,6 +233,7 @@ async function ChiffresOrbite({ supabase }) {
         <h2 id="titre-repartition" className="annotation annotation-section">
           <span className="numero">03</span> Répartition des membres Orbite
         </h2>
+        <Source>réponses au formulaire « Rejoindre » : établissement et centres d&apos;intérêt</Source>
         <div className={styles.grilleRepartitions}>
           <Repartition titre="Par établissement" elements={donnees.parEtablissement} vide="Pas encore de données." />
           <Repartition

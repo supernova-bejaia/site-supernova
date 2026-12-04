@@ -10,6 +10,17 @@
   }
 }
 
+/* Version noire : même largeur que la blanche (226 / 195 de la hauteur). */
+.noir {
+  height: 21px;
+}
+
+@media (min-width: 900px) {
+  .noir {
+    height: 25.5px;
+  }
+}
+
 /* Version « grande », pour les grands formats. */
 .grande {
   height: auto;

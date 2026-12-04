@@ -1,162 +1,299 @@
-/* En-tête de l'espace équipe — sobre, toujours au même endroit, et
-   distinct du menu du site public.
+/* Menu de l'espace équipe.
 
-   Téléphone : deux lignes. En haut, le logo et les actions (retour au
-   site, déconnexion) ; en dessous, les outils, sur une seule ligne (qui
-   défile si elle déborde).
-   Ordinateur : tout sur une ligne. */
+   Téléphone et tablette : le logo en haut (barre collante), et une barre
+   fixe en bas avec Accueil, Événements, « + », Contacts, « Plus ».
+   Ordinateur (1024 px et plus) : un rail à gauche, sur toute la hauteur. */
 
-.barre {
+/* ---------- Haut de l'écran (téléphone) / rail (ordinateur) ---------- */
+
+.rail {
   position: sticky;
   top: 0;
   z-index: 20;
-  border-bottom: 1px solid var(--trait);
-  background: var(--fond-profond);
-}
-
-.contenu {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas:
-    "marque actions"
-    "navigation navigation";
+  display: flex;
   align-items: center;
-  column-gap: 16px;
+  padding: 0 var(--marge);
+  border-bottom: 1px solid var(--trait);
+  background: color-mix(in srgb, var(--fond) 78%, transparent);
+  backdrop-filter: blur(14px);
 }
 
 .marque {
-  grid-area: marque;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 6px;
-  padding: 12px 0 10px;
   min-width: 0;
+  padding: 12px 0 10px;
 }
 
 .etiquette {
+  max-width: 100%;
+  overflow: hidden;
   color: var(--rouge);
   font-family: var(--police-annotation), system-ui, sans-serif;
   font-size: 0.66rem;
   font-weight: 700;
   letter-spacing: 0.18em;
+  text-overflow: ellipsis;
   text-transform: uppercase;
   white-space: nowrap;
-  /* Nom long sur un petit écran : coupé par « … » plutôt que de déborder. */
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
-.actions {
-  grid-area: actions;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.navigation {
-  grid-area: navigation;
-  min-width: 0;
+/* Sur téléphone, les outils et les actions sont dans la barre du bas. */
+.navigation,
+.pied {
+  display: none;
 }
 
 .liens {
   display: flex;
-  gap: 22px;
-  margin: 0 calc(var(--marge) * -1);
-  padding: 0 var(--marge);
-  overflow-x: auto;
+  flex-direction: column;
+  gap: 2px;
   list-style: none;
-  border-top: 1px solid var(--trait);
-  scrollbar-width: none;
 }
 
-.liens::-webkit-scrollbar {
-  display: none;
-}
-
-.liens li {
-  flex-shrink: 0;
-}
-
-.lien,
-.retour,
-.deconnexion {
-  display: inline-flex;
+/* Un lien du rail ou du menu « Plus ». */
+.lien {
+  display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 12px;
+  width: 100%;
   min-height: 44px;
+  padding: 0 14px;
   border: 0;
+  border-radius: 12px;
   background: none;
   color: var(--texte-doux);
   font: inherit;
   font-size: 0.92rem;
-  white-space: nowrap;
+  text-align: left;
   cursor: pointer;
-  transition: color var(--duree-courte) ease;
+  transition:
+    background-color var(--duree-courte) ease,
+    color var(--duree-courte) ease;
 }
 
-.lien:hover,
-.retour:hover,
-.deconnexion:hover {
+.lien:hover {
+  background: color-mix(in srgb, var(--blanc) 6%, transparent);
   color: var(--blanc);
 }
 
-/* Page en cours : en blanc, soulignée de rouge. */
+/* Page en cours : fond rouge sombre, trait et lueur rouges. */
 .lien[aria-current="page"] {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--rouge) 26%, transparent), transparent);
   color: var(--blanc);
   font-weight: 700;
-  box-shadow: inset 0 -2px 0 var(--rouge);
+  box-shadow: inset 2px 0 0 var(--rouge);
 }
 
-.retour,
-.deconnexion {
-  font-size: 0.84rem;
-}
-
-.retour span {
+.lien[aria-current="page"] .icone {
   color: var(--rouge);
 }
 
-.deconnexion {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+.icone {
+  flex: none;
 }
 
-/* Très petits écrans : « Retour au site » passe sous le logo pour que
-   rien ne déborde. */
-@media (max-width: 379px) {
-  .actions {
+.flecheRetour {
+  width: 20px;
+  color: var(--rouge);
+  text-align: center;
+}
+
+/* ---------- Barre du bas (téléphone) ---------- */
+
+.barreBas {
+  position: fixed;
+  right: 10px;
+  bottom: calc(10px + env(safe-area-inset-bottom));
+  left: 10px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  height: 64px;
+  padding: 0 4px;
+  border: 1px solid var(--trait);
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--fond-profond) 92%, transparent);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+.onglet {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 54px;
+  color: var(--texte-discret);
+  font-size: 0.68rem;
+  list-style: none;
+  cursor: pointer;
+}
+
+.onglet::-webkit-details-marker {
+  display: none;
+}
+
+.onglet[aria-current="page"] {
+  color: var(--blanc);
+  font-weight: 700;
+}
+
+.onglet[aria-current="page"] .icone {
+  color: var(--rouge);
+}
+
+/* Les menus « + » et « Plus » : la feuille s'ouvre au-dessus de la barre. */
+.menu {
+  position: static;
+  flex: 1;
+  display: flex;
+  justify-content: center;
+}
+
+.plus {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  margin-top: -26px;
+  border: 4px solid var(--fond);
+  border-radius: 50%;
+  background: var(--rouge);
+  color: #ffffff;
+  font-family: var(--police-titre), system-ui, sans-serif;
+  font-size: 1.9rem;
+  line-height: 1;
+  list-style: none;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(225, 6, 0, 0.45);
+  transition: transform var(--duree-courte) var(--courbe);
+}
+
+.plus::-webkit-details-marker {
+  display: none;
+}
+
+.menu[open] .plus {
+  transform: rotate(45deg);
+}
+
+.feuille {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: calc(100dvh - 120px);
+  overflow-y: auto;
+  padding: 14px;
+  border: 1px solid var(--trait);
+  border-radius: 20px;
+  background: var(--fond-profond);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+}
+
+.feuille :global(.annotation) {
+  padding: 0 6px 6px;
+}
+
+.choix {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 56px;
+  padding: 10px 14px;
+  border: 1px solid var(--trait);
+  border-radius: 14px;
+}
+
+.choix span {
+  color: var(--texte-discret);
+  font-size: 0.82rem;
+}
+
+.choix:hover {
+  border-color: var(--trait-rouge);
+}
+
+/* « Paramètres » : s'ouvre sur place, sous son bouton. */
+.parametres summary {
+  list-style: none;
+}
+
+.parametres summary::-webkit-details-marker {
+  display: none;
+}
+
+.parametres[open] > summary {
+  color: var(--blanc);
+}
+
+.parametres[open] > summary .icone {
+  color: var(--rouge);
+  transform: rotate(60deg);
+}
+
+.parametres .icone {
+  transition: transform var(--duree-moyenne) var(--courbe);
+}
+
+.listeParametres {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 4px 0 0 22px;
+  padding-left: 8px;
+  border-left: 1px solid var(--trait);
+}
+
+.separation {
+  margin: 6px 8px;
+  border: 0;
+  border-top: 1px solid var(--trait);
+}
+
+/* ---------- Ordinateur : le rail à gauche ---------- */
+
+@media (min-width: 1024px) {
+  .rail {
+    flex: none;
     flex-direction: column;
-    align-items: flex-end;
-    gap: 0;
-    padding: 6px 0;
-  }
-
-  .retour,
-  .deconnexion {
-    min-height: 32px;
-  }
-}
-
-/* ---------- Ordinateur : une seule ligne ---------- */
-
-@media (min-width: 860px) {
-  .contenu {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    grid-template-areas: "marque navigation actions";
-    column-gap: 40px;
-    min-height: 64px;
+    align-items: stretch;
+    gap: 18px;
+    width: 248px;
+    height: 100dvh;
+    overflow-y: auto;
+    padding: 24px 14px 18px;
+    border-right: 1px solid var(--trait);
+    border-bottom: 0;
   }
 
   .marque {
-    padding: 0;
+    padding: 0 14px 6px;
   }
 
-  .liens {
-    margin: 0;
-    padding: 0;
-    border-top: 0;
-    overflow: visible;
+  .navigation {
+    display: block;
+  }
+
+  .pied {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid var(--trait);
+  }
+
+  .barreBas {
+    display: none;
   }
 }

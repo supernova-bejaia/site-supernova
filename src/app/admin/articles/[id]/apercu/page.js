@@ -5,6 +5,7 @@ import { lireArticle } from "@/services/articles-admin";
 import LectureArticle from "@/components/articles/LectureArticle";
 import pageStyles from "../../../admin.module.css";
 import adminStyles from "@/components/admin/Articles.module.css";
+import espace from "@/components/admin/Espace.module.css";
 
 export const metadata = {
   title: "Aperçu d'un article — Espace équipe",
@@ -61,7 +62,10 @@ async function Apercu({ params }) {
         </p>
       </div>
 
-      <LectureArticle article={article} />
+      {/* Le site public est sombre : l'aperçu aussi, même en thème clair. */}
+      <div className={espace.themeSombre} style={{ background: "var(--fond)" }}>
+        <LectureArticle article={article} />
+      </div>
     </article>
   );
 }

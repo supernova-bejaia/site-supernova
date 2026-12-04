@@ -5,6 +5,7 @@ import { listerDepartements } from "@/services/equipe";
 import { listerPersonnes } from "@/services/personnes";
 import Annuaire from "@/components/annuaire/Annuaire";
 import styles from "../admin.module.css";
+import Source, { Sources } from "@/components/admin/Source";
 
 export const metadata = {
   title: "Annuaire — Espace équipe",
@@ -33,6 +34,10 @@ async function Personnes() {
       <div className={styles.titres}>
         <p className="annotation">Noyau et Orbite</p>
         <h1 className={styles.titre}>Annuaire</h1>
+        <Sources>
+          <Source>Orbite : formulaire « Rejoindre » du site</Source>
+          <Source manuel>fonctions en cours : attribuées par la direction</Source>
+        </Sources>
       </div>
     </header>
   );

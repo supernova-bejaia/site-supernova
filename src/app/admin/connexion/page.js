@@ -14,7 +14,7 @@ export const metadata = {
 // ne recharge pas la page et le message d'erreur reste affiché.
 export default function PageConnexion() {
   return (
-    <div className={`conteneur ${styles.pageConnexion}`}>
+    <div className={`conteneur ecran-connexion ${styles.pageConnexion}`}>
       <div className={styles.carteConnexion}>
         <p className="annotation">Espace équipe</p>
         <h1 className={styles.titreConnexion}>Connexion</h1>

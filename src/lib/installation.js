@@ -1,5 +1,7 @@
 "use client";
 
+import { noterApplicationInstallee } from "@/actions/application";
+
 // Proposition d'installation de l'application « Espace équipe ».
 //
 // Chrome (Android) annonce qu'une application est installable par
@@ -21,8 +23,33 @@ if (typeof window !== "undefined") {
   });
   window.addEventListener("appinstalled", () => {
     invitation = null;
+    memoriserInstallation();
     prevenir();
   });
+}
+
+// L'application est-elle installée ? Retenu dans ce navigateur, et sur le
+// compte (voir actions/application.js) : le bouton « Installer
+// l'application » ne revient pas une fois l'installation faite.
+const CLE_INSTALLEE = "supernova-application-installee";
+
+export function installationMemorisee() {
+  try {
+    return localStorage.getItem(CLE_INSTALLEE) === "1";
+  } catch {
+    return false;
+  }
+}
+
+// Retenu dans ce navigateur seulement une fois le compte prévenu : sans
+// session (écran de connexion), on réessaie à la page suivante.
+export function memoriserInstallation() {
+  if (installationMemorisee()) return;
+  noterApplicationInstallee()
+    .then((retenu) => {
+      if (retenu) localStorage.setItem(CLE_INSTALLEE, "1");
+    })
+    .catch(() => {});
 }
 
 export function abonnerInvitation(rappel) {
@@ -42,6 +69,7 @@ export async function proposerInstallation() {
   invitation = null;
   enCours.prompt();
   const { outcome } = await enCours.userChoice;
+  if (outcome === "accepted") memoriserInstallation();
   prevenir();
   return outcome === "accepted";
 }

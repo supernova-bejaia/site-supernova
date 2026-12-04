@@ -6,6 +6,7 @@ import { listerContacts } from "@/services/contacts";
 import ListeContacts from "@/components/contacts/ListeContacts";
 import pageStyles from "../admin.module.css";
 import styles from "@/components/admin/Articles.module.css";
+import Source from "@/components/admin/Source";
 
 export const metadata = {
   title: "Contacts — Espace équipe",
@@ -84,6 +85,7 @@ function Entete() {
           <span aria-hidden="true">←</span> Tableau de bord
         </Link>
         <h1 className={pageStyles.titre}>Contacts</h1>
+        <Source manuel>ajoutés par l&apos;équipe ; chacun ne voit que ce que la visibilité du contact permet</Source>
       </div>
       <Link prefetch={false} href="/admin/contacts/nouveau" className="bouton">
         Ajouter un contact

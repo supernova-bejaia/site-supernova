@@ -1,0 +1,177 @@
+/* =====================================================================
+   Cadre de l'espace équipe : couleurs (thème sombre ou clair), fond,
+   place du menu, étiquettes « D'où viennent les données ? ».
+
+   Les couleurs sont celles de globals.css, redéfinies ici pour l'espace
+   équipe seulement : le site public ne change pas. Le thème et les
+   étiquettes sont posés sur ce cadre (data-theme, data-sources) par
+   PreferencesEquipe.js, avant le premier affichage.
+   ===================================================================== */
+
+/* ---------- Thème sombre (par défaut) ---------- */
+
+.espace,
+.themeSombre {
+  color-scheme: dark;
+  /* Surfaces un peu transparentes : le fond étoilé se devine derrière. */
+  --surface: rgba(20, 16, 16, 0.82);
+  --barre-fixe: rgba(8, 2, 3, 0.97);
+  --source-auto: #7db8ff;
+  --source-manuel: #ffb35c;
+  color: var(--blanc);
+}
+
+/* Aperçu d'un article : il montre la vraie page du site, qui est sombre,
+   même quand l'espace équipe est en clair. Mêmes valeurs que globals.css. */
+.themeSombre {
+  --rouge: #e10600;
+  --rouge-sombre: #5a0a0a;
+  --blanc: #f5f2f0;
+  --fond: #0d0b0b;
+  --fond-profond: #141010;
+  --lueur: #3a0508;
+  --texte-doux: rgba(245, 242, 240, 0.76);
+  --texte-discret: rgba(245, 242, 240, 0.55);
+  --trait: rgba(245, 242, 240, 0.13);
+  --trait-rouge: rgba(225, 6, 0, 0.4);
+  --surface: #141010;
+  --surface-champ: #1a1414;
+  --erreur: #ff6b70;
+}
+
+/* ---------- Thème clair ---------- */
+
+.espace[data-theme="clair"] {
+  color-scheme: light;
+  --rouge: #d10500; /* un peu plus foncé : lisible sur fond clair */
+  --rouge-sombre: #c9605b;
+  --blanc: #1b1414; /* « blanc » = couleur du texte */
+  --fond: #f5f1ee;
+  --fond-profond: #ffffff;
+  --lueur: #f3dcd9;
+  --texte-doux: rgba(27, 20, 20, 0.76);
+  --texte-discret: rgba(27, 20, 20, 0.6);
+  --trait: rgba(27, 20, 20, 0.13);
+  --trait-rouge: rgba(209, 5, 0, 0.35);
+  --surface: rgba(255, 255, 255, 0.9);
+  --surface-champ: #ffffff;
+  --erreur: #c4161c;
+  --barre-fixe: rgba(255, 255, 255, 0.96);
+  --source-auto: #1d5fae;
+  --source-manuel: #9a4f00;
+}
+
+/* Logo : la version blanche en sombre, la version noire officielle en
+   clair (NavigationEquipe affiche les deux, une seule se voit). */
+.espace:not([data-theme="clair"]) :global(.logo-clair),
+.espace[data-theme="clair"] :global(.logo-sombre) {
+  display: none;
+}
+
+/* ---------- Cadre et fond ---------- */
+
+.espace {
+  position: relative;
+  isolation: isolate;
+  min-height: 100dvh;
+  background: var(--fond);
+  /* Fond : la planète (image 6) dans l'espace équipe, les rubans (image 2)
+     à la connexion. Le voile garde le texte lisible. */
+  --image-fond: url("/marque/fond-orbite.webp");
+  --voile-fond: linear-gradient(180deg, rgba(5, 4, 4, 0.2), rgba(5, 4, 4, 0.6) 45%, rgba(5, 4, 4, 0.94));
+}
+
+.espace:has(:global(.ecran-connexion))::before {
+  top: 0;
+}
+
+.espace:has(:global(.ecran-connexion)) {
+  --image-fond: url("/marque/fond-rubans.webp");
+  --voile-fond: linear-gradient(90deg, rgba(5, 4, 4, 0.9) 20%, rgba(5, 4, 4, 0.35) 75%);
+}
+
+.espace::before {
+  content: "";
+  position: fixed;
+  /* Remonté de 15 % de la hauteur d'écran : l'arc de la planète passe
+     au-dessus des titres au lieu de les traverser. */
+  inset: -15vh 0 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--voile-fond), var(--image-fond) 72% 0 / cover no-repeat;
+}
+
+/* En clair : les mêmes images, refaites dans une palette claire. Le voile
+   blanc cassé garde le texte noir lisible. */
+.espace[data-theme="clair"] {
+  --image-fond: url("/marque/fond-orbite-clair.webp");
+  --voile-fond: linear-gradient(180deg, rgba(245, 241, 238, 0.1), rgba(245, 241, 238, 0.45) 45%, rgba(245, 241, 238, 0.85));
+}
+
+.espace[data-theme="clair"]:has(:global(.ecran-connexion)) {
+  --image-fond: url("/marque/fond-rubans-clair.webp");
+  --voile-fond: linear-gradient(90deg, rgba(245, 241, 238, 0.75) 20%, rgba(245, 241, 238, 0.1) 75%);
+}
+
+/* Ordinateur : le menu à gauche, le contenu à droite. */
+@media (min-width: 1024px) {
+  .espace {
+    display: flex;
+    align-items: flex-start;
+  }
+}
+
+.contenu {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Téléphone : la barre du bas est fixe ; le contenu et les barres
+   « Enregistrer » restent au-dessus d'elle. */
+@media (max-width: 1023px) {
+  .espace:has(:global(.barre-bas-equipe)) {
+    --bas-fixe: calc(68px + env(safe-area-inset-bottom));
+  }
+
+  .espace:has(:global(.barre-bas-equipe)) .contenu {
+    padding-bottom: var(--bas-fixe);
+  }
+}
+
+/* ---------- « D'où viennent les données ? » ---------- */
+
+.source {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  padding: 3px 10px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.auto {
+  color: var(--source-auto);
+}
+
+.manuel {
+  color: var(--source-manuel);
+}
+
+.source strong {
+  font-weight: 700;
+}
+
+.sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+/* Masquées tant que la case n'est pas cochée. */
+.espace:not([data-sources]) .source,
+.espace:not([data-sources]) .sources {
+  display: none;
+}

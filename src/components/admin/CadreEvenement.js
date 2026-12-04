@@ -8,6 +8,7 @@ import { lireEvenement, listerMesEvenements } from "@/services/evenements-admin"
 import pageStyles from "@/app/admin/admin.module.css";
 import articles from "./Articles.module.css";
 import styles from "./Evenements.module.css";
+import Source, { Sources } from "./Source";
 
 // Cadre commun aux onglets d'un événement (Informations, Photos,
 // Inscrits, Partenaires, Bilan) :
@@ -111,6 +112,8 @@ export default async function CadreEvenement({
         ))}
       </nav>
 
+      <SourcesOnglet onglet={onglet} evenement={evenement} />
+
       {messages[etat] && (
         <p className={articles.notification} role="status">
           {messages[etat]}
@@ -133,4 +136,33 @@ function Retour() {
       <span aria-hidden="true">←</span> Événements
     </Link>
   );
+}
+
+// « D'où viennent les données ? » pour chaque onglet.
+function SourcesOnglet({ onglet, evenement }) {
+  if (onglet === "inscrits") {
+    return (
+      <Sources>
+        {evenement.lien_inscription ? (
+          <Source manuel>
+            lien externe saisi dans la fiche : ces inscriptions-là ne remontent pas ici
+          </Source>
+        ) : (
+          <Source>formulaire de la page de l&apos;événement sur le site (table inscription_evenement)</Source>
+        )}
+        <Source manuel>présents pointés sur place, et personnes ajoutées par l&apos;équipe</Source>
+      </Sources>
+    );
+  }
+  const textes = {
+    informations: "fiche remplie par l'équipe : titre, date, lieu, inscriptions, lien externe",
+    photos: "photos envoyées par l'équipe ; sur le site une fois validées par un Head of",
+    partenaires: "ajoutés par l'équipe, depuis le carnet de contacts ou une organisation",
+    bilan: "rédigé par l'équipe, jamais affiché sur le site",
+  };
+  return textes[onglet] ? (
+    <Sources>
+      <Source manuel>{textes[onglet]}</Source>
+    </Sources>
+  ) : null;
 }

@@ -386,7 +386,8 @@
 /* Enregistrer : toujours à portée de pouce. */
 .barreActions {
   position: sticky;
-  bottom: 0;
+  /* Au-dessus de la barre du bas de l'espace équipe, sur téléphone. */
+  bottom: var(--bas-fixe, 0);
   z-index: 5;
   display: flex;
   flex-direction: column;
@@ -394,7 +395,7 @@
   margin: 0 calc(var(--marge) * -1);
   padding: 12px var(--marge);
   border-top: 1px solid var(--trait);
-  background: rgba(8, 2, 3, 0.97);
+  background: var(--barre-fixe, rgba(8, 2, 3, 0.97));
 }
 
 .barreActions :global(.bouton) {
