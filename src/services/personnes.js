@@ -28,9 +28,11 @@ function versPersonnes(adhesions, occupations) {
   }
 
   return [...parPersonne.values()].map((liste) => {
-    // La plus récente d'abord ; l'adhésion en cours si elle existe.
+    // La plus récente d'abord ; l'adhésion en cours si elle existe, sinon
+    // celle qui attend un renouvellement.
     liste.sort((a, b) => b.date_debut.localeCompare(a.date_debut));
-    const actuelle = liste.find((a) => a.statut === "ACTIVE") ?? liste[0];
+    const actuelle =
+      liste.find((a) => a.statut === "ACTIVE") ?? liste.find((a) => a.statut === "SUSPENDUE") ?? liste[0];
     const { personne } = actuelle;
 
     const fonctions = occupations
@@ -57,6 +59,8 @@ function versPersonnes(adhesions, occupations) {
       annee: personne.annee ?? null,
       cercle: actuelle.type, // ORBITE ou NOYAU
       actif: actuelle.statut === "ACTIVE",
+      // Orbite : reconduite une fois, en attente de renouvellement.
+      enAttente: actuelle.statut === "SUSPENDUE",
       departement: actuelle.departement?.nom ?? null,
       idDepartement: actuelle.departement?.id_departement ?? null,
       newsletter: actuelle.consentement_newsletter,

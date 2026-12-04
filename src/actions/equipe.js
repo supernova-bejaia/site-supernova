@@ -6,6 +6,7 @@ import { NIVEAUX } from "@/lib/droits";
 import {
   affecterDepartement,
   lireCoordonnees,
+  modifierCoordonnees,
   nommer,
   terminerFonction,
 } from "@/services/equipe";
@@ -59,6 +60,30 @@ export async function afficherCoordonnees(idPersonne) {
     return { ok: true, coordonnees: r.coordonnees };
   } catch (erreur) {
     console.error("Lecture des coordonnées d'un membre en échec :", erreur.message);
+    return { message: MESSAGE_PANNE };
+  }
+}
+
+// Change l'email et le téléphone d'une fiche. Renvoie les coordonnées
+// enregistrées (relues), pour mettre l'affichage à jour.
+export async function modifierCoordonneesPersonne(etatPrecedent, formData) {
+  const id = uuid(formData.get("id_personne"));
+  const email = String(formData.get("email") ?? "").trim();
+  const tel = String(formData.get("tel") ?? "").trim();
+  if (!id) return { message: MESSAGE_PANNE };
+  if (!email) return { message: "L'email est obligatoire." };
+  if (email.length > 254 || tel.length > 30) return { message: "Une des coordonnées est trop longue." };
+
+  try {
+    const { acces, message } = await accesDirection();
+    if (!acces) return { message };
+    const r = await modifierCoordonnees(acces.supabase, id, email, tel);
+    if (r.refus) return { message: r.refus };
+    const lues = await lireCoordonnees(acces.supabase, id);
+    if (lues.refus) return { message: lues.refus };
+    return { ok: true, coordonnees: lues.coordonnees };
+  } catch (erreur) {
+    console.error("Modification des coordonnées en échec :", erreur.message);
     return { message: MESSAGE_PANNE };
   }
 }

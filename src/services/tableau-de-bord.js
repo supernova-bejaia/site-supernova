@@ -32,7 +32,7 @@ export async function obtenirTableauDeBord(supabase) {
   const { data: adhesions, error } = await supabase
     .from("adhesion")
     .select(
-      `id_adhesion, type, statut, created_at, consentement_newsletter,
+      `id_adhesion, type, statut, reconduite, created_at, consentement_newsletter,
        personne ( nom, prenom, etablissement, filiere, annee ),
        interet_adhesion ( centre_interet ( nom ) )`
     )
@@ -48,13 +48,19 @@ export async function obtenirTableauDeBord(supabase) {
   const actives = adhesions.filter((adhesion) => adhesion.statut === "ACTIVE");
   const orbite = actives.filter((adhesion) => adhesion.type === "ORBITE");
   const noyau = actives.filter((adhesion) => adhesion.type === "NOYAU");
+  // Inscriptions de la saison : sans les adhésions reconduites
+  // automatiquement à l'ouverture de la saison.
+  const inscrits = orbite.filter((adhesion) => !adhesion.reconduite);
 
   return {
     saison,
     membresOrbite: orbite.length,
     membresNoyau: noyau.length,
-    inscriptions7Jours: orbite.filter(depuis(7)).length,
-    inscriptions30Jours: orbite.filter(depuis(30)).length,
+    enAttenteRenouvellement: adhesions.filter(
+      (adhesion) => adhesion.type === "ORBITE" && adhesion.statut === "SUSPENDUE"
+    ).length,
+    inscriptions7Jours: inscrits.filter(depuis(7)).length,
+    inscriptions30Jours: inscrits.filter(depuis(30)).length,
     abonnesNewsletter: orbite.filter((adhesion) => adhesion.consentement_newsletter).length,
     parEtablissement: compter(orbite.map((adhesion) => adhesion.personne?.etablissement)),
     centresInteret: compter(
@@ -62,7 +68,7 @@ export async function obtenirTableauDeBord(supabase) {
         adhesion.interet_adhesion.map((lien) => lien.centre_interet?.nom)
       )
     ).slice(0, 6),
-    dernieresInscriptions: orbite.slice(0, NOMBRE_DERNIERES).map((adhesion) => ({
+    dernieresInscriptions: inscrits.slice(0, NOMBRE_DERNIERES).map((adhesion) => ({
       id: adhesion.id_adhesion,
       nom: adhesion.personne?.nom ?? "",
       prenom: adhesion.personne?.prenom ?? "",

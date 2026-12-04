@@ -136,6 +136,14 @@ export async function lireCoordonnees(supabase, idPersonne) {
   return r.ok ? { ok: true, coordonnees: r.data?.[0] ?? { email: null, tel: null } } : r;
 }
 
+// Change l'email et le téléphone d'une fiche (direction seulement ; ni le
+// formulaire public ni la personne elle-même ne les changent).
+export async function modifierCoordonnees(supabase, idPersonne, email, tel) {
+  return resultat(
+    await supabase.rpc("modifier_coordonnees", { p_personne: idPersonne, p_email: email, p_tel: tel })
+  );
+}
+
 // Attribue une fonction (Head of d'un département, Chief Supervisor,
 // Président). Le titulaire actuel, s'il y en a un, termine la sienne :
 // passation. La base vérifie les règles : direction pour Head of, compte

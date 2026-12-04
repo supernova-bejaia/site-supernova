@@ -22,8 +22,6 @@ export async function modifierMonProfil(supabase, infos) {
   const { error } = await supabase.rpc("modifier_mon_profil", {
     p_prenom: infos.prenom,
     p_nom: infos.nom,
-    p_email: infos.email,
-    p_tel: infos.tel,
     p_etablissement: infos.etablissement,
     p_filiere: infos.filiere,
     p_annee: infos.annee,

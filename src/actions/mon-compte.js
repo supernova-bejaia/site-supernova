@@ -76,10 +76,11 @@ export async function modifierMonMotDePasse(etatPrecedent, formData) {
 }
 
 // Enregistre les informations de la fiche du membre connecté : prénom,
-// nom, email de contact, téléphone, études. La base revérifie tout et ne
-// touche qu'à la fiche du compte connecté.
+// nom et études. L'email et le téléphone ne changent que par la direction
+// (comme pour le formulaire public). La base revérifie tout et ne touche
+// qu'à la fiche du compte connecté.
 // État renvoyé au formulaire : { ok: true, message } ou { message }.
-const LIMITES = { prenom: 100, nom: 100, email: 254, tel: 30, etablissement: 150, filiere: 150, annee: 60 };
+const LIMITES = { prenom: 100, nom: 100, etablissement: 150, filiere: 150, annee: 60 };
 
 export async function modifierMesInfos(etatPrecedent, formData) {
   const infos = Object.fromEntries(
@@ -87,7 +88,6 @@ export async function modifierMesInfos(etatPrecedent, formData) {
   );
 
   if (!infos.prenom || !infos.nom) return { message: "Le prénom et le nom sont obligatoires." };
-  if (!infos.email) return { message: "L'email de contact est obligatoire." };
   const tropLong = Object.keys(LIMITES).find((champ) => infos[champ].length > LIMITES[champ]);
   if (tropLong) return { message: "Une des informations est trop longue." };
 

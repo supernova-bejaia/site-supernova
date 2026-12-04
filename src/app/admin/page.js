@@ -218,6 +218,10 @@ async function ChiffresOrbite({ supabase }) {
             <dt>Membres du Noyau</dt>
             <dd>{donnees.membresNoyau}</dd>
           </div>
+          <div>
+            <dt>Orbite à renouveler</dt>
+            <dd>{donnees.enAttenteRenouvellement}</dd>
+          </div>
         </dl>
       </section>
 

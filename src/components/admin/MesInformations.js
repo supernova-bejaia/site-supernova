@@ -7,12 +7,14 @@ import styles from "./MonCompte.module.css";
 
 // « Mes informations » (page Mon compte) : la fiche du membre connecté,
 // en lecture ; le bouton « Modifier » ouvre le formulaire à la place.
+// Le membre modifie son nom et ses études ; l'email et le téléphone
+// (coordonnées) ne changent que par la direction.
 //   infos : { prenom, nom, email, tel, etablissement, filiere, annee }
 const CHAMPS = [
   { nom: "prenom", libelle: "Prénom", autoComplete: "given-name", requis: true, max: 100 },
   { nom: "nom", libelle: "Nom", autoComplete: "family-name", requis: true, max: 100 },
-  { nom: "email", libelle: "Email de contact", type: "email", autoComplete: "email", requis: true, max: 254 },
-  { nom: "tel", libelle: "Téléphone", type: "tel", autoComplete: "tel", max: 30 },
+  { nom: "email", libelle: "Email de contact", coordonnee: true },
+  { nom: "tel", libelle: "Téléphone", coordonnee: true },
   { nom: "etablissement", libelle: "Établissement", autoComplete: "organization", max: 150 },
   { nom: "filiere", libelle: "Filière", max: 150 },
   { nom: "annee", libelle: "Année d'études", max: 60, aide: "Ex. : L3, M1…" },
@@ -55,7 +57,7 @@ export default function MesInformations({ infos }) {
   return (
     <form action={envoyer} className={admin.formulaireConnexion}>
       <div className={styles.champsDeux}>
-        {CHAMPS.map((champ) => (
+        {CHAMPS.filter((champ) => !champ.coordonnee).map((champ) => (
           <div key={champ.nom} className={admin.champ}>
             <label htmlFor={`profil-${champ.nom}`}>
               {champ.libelle}
@@ -75,7 +77,8 @@ export default function MesInformations({ infos }) {
         ))}
       </div>
       <p className={styles.aideChamp}>
-        L&apos;email de contact sert à la direction pour vous joindre. Votre email de connexion ne change pas.
+        Pour changer votre email de contact ou votre téléphone, adressez-vous au Président ou au Chief
+        Supervisor.
       </p>
       {!etat?.ok && (
         <p className={admin.message} role="alert">

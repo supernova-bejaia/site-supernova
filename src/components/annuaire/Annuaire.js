@@ -15,7 +15,8 @@ import styles from "./Annuaire.module.css";
 //   personnes : [{ id, prenom, nom, lien, cercle?, actif?, departement,
 //                  idDepartement, fonctions, niveauFonction, centres?,
 //                  etablissement?, filiere?, annee?, saisons?, newsletter?,
-//                  depuis? }]
+//                  depuis?, enAttente? }]
+//   enAttente : adhésion Orbite suspendue, en attente de renouvellement.
 //   filtres   : clés des filtres proposés (voir FILTRES)
 //   tris      : clés des tris proposés (voir TRIS), le premier par défaut
 //   departements : [{ id_departement, nom }]
@@ -111,7 +112,8 @@ export default function Annuaire({ personnes, filtres = [], tris = ["nom"], depa
         if (!texte.includes(terme)) return false;
       }
       if (propose("statut") && choix.statut === "actifs" && p.actif === false) return false;
-      if (propose("statut") && choix.statut === "anciens" && p.actif !== false) return false;
+      if (propose("statut") && choix.statut === "attente" && !p.enAttente) return false;
+      if (propose("statut") && choix.statut === "anciens" && (p.actif !== false || p.enAttente)) return false;
       if (choix.cercle && p.cercle !== choix.cercle) return false;
       if (choix.departement === "aucun" && p.idDepartement) return false;
       if (choix.departement && choix.departement !== "aucun" && p.idDepartement !== choix.departement) {
@@ -208,6 +210,7 @@ export default function Annuaire({ personnes, filtres = [], tris = ["nom"], depa
               valeur={choix.statut}
               choix={[
                 ["actifs", "En cours"],
+                ["attente", "À renouveler"],
                 ["anciens", "Terminée"],
                 [TOUS, "Toutes"],
               ]}
@@ -341,7 +344,7 @@ export default function Annuaire({ personnes, filtres = [], tris = ["nom"], depa
                   {p.cercle && (
                     <span className={styles.badge} data-cercle={p.cercle}>
                       {p.cercle === "NOYAU" ? "Noyau" : "Orbite"}
-                      {p.actif === false ? " · terminée" : ""}
+                      {p.enAttente ? " · à renouveler" : p.actif === false ? " · terminée" : ""}
                     </span>
                   )}
                   {p.fonctions.map((fonction) => (

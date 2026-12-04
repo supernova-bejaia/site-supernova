@@ -315,6 +315,24 @@ Le stockage `evenements` est public en lecture par adresse (2 Mo, JPEG, PNG ou W
 - Le téléphone est facultatif pour s'inscrire à un événement (obligatoire pour l'Orbite).
 - Partenaires et sponsors liés : visibles de l'équipe seulement ; aucun nom ni logo n'est affiché sur le site sans l'accord du partenaire.
 
+## Renouvellement de l'Orbite (migration du 3 décembre 2026)
+
+Une adhésion Orbite est reconduite automatiquement **une seule fois** : on renouvelle son adhésion toutes les deux saisons.
+
+| Saison | Adhésion Orbite |
+|---|---|
+| N | inscription par le formulaire : `ACTIVE` |
+| N+1 | reconduite à l'ouverture de la saison : `ACTIVE`, `reconduite = true` |
+| N+2 | à l'ouverture de la saison : `SUSPENDUE`, en attente de renouvellement |
+
+- Le déclencheur `saison_ouverte_reconduire_orbite` s'exécute quand une saison devient `ACTIVE`. Il reprend les adhésions Orbite actives de la saison précédente, avec le consentement newsletter et les centres d'intérêt. Une adhésion suspendue jamais renouvelée n'est pas reprise.
+- Le renouvellement passe par le formulaire Orbite (`inscrire_orbite`) : établissement, filière et année sont mis à jour, et l'adhésion suspendue redevient `ACTIVE` comme une inscription directe.
+- Les adhésions du Noyau ne sont pas concernées.
+
+### Coordonnées d'une fiche
+
+L'email et le téléphone d'une fiche ne changent ni par un formulaire public ni par la personne elle-même : seuls le Président et le Chief Supervisor les modifient (`modifier_coordonnees`). Dans « Mon compte », un membre modifie son prénom, son nom et ses études (`modifier_mon_profil`).
+
 ## Décisions prises par rapport au MLD d'origine
 
 | Sujet | MLD d'origine | Décision |
@@ -325,7 +343,7 @@ Le stockage `evenements` est public en lecture par adresse (2 Mo, JPEG, PNG ou W
 | Centres d'intérêt | liés à la personne (`INTERET_PERSONNE`) | liés à l'adhésion (`interet_adhesion`) : ils se renouvellent à chaque saison |
 | Texte libre « ce que la personne aimerait vivre » | absent | colonne `attentes` sur `adhesion` |
 | Consentement newsletter | absent | colonnes `consentement_newsletter` et `date_consentement_newsletter` sur `adhesion` |
-| Statut d'une adhésion | non défini | `ACTIVE` / `CLOTUREE` |
+| Statut d'une adhésion | non défini | `ACTIVE` / `SUSPENDUE` / `CLOTUREE` (`SUSPENDUE` : Orbite en attente de renouvellement) |
 | Statut d'une saison | `ACTIVE` mentionné | `A_VENIR` / `ACTIVE` / `CLOTUREE` |
 | Email déjà inscrit | non défini | seules les informations d'études (établissement, filière, niveau) sont mises à jour ; le nom, le prénom et le téléphone d'une fiche existante se corrigent par l'équipe (migration du 26/11). La même confirmation est affichée |
 

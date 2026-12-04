@@ -76,7 +76,12 @@ async function FichePersonne({ params }) {
           </h1>
           <p className={styles.depuis}>
             {personne.cercle === "NOYAU" ? "Noyau" : "Orbite"}
-            {personne.actif ? "" : " · adhésion terminée"} · depuis le {dateLongue(personne.depuis)}
+            {personne.enAttente
+              ? " · en attente de renouvellement"
+              : personne.actif
+                ? ""
+                : " · adhésion terminée"}{" "}
+            · depuis le {dateLongue(personne.depuis)}
           </p>
         </div>
       </header>
@@ -128,7 +133,9 @@ async function FichePersonne({ params }) {
                 <span className={styles.depuis}>
                   {adhesion.statut === "ACTIVE"
                     ? `en cours depuis le ${dateLongue(adhesion.debut)}`
-                    : `du ${dateLongue(adhesion.debut)}${adhesion.fin ? ` au ${dateLongue(adhesion.fin)}` : ""}`}
+                    : adhesion.statut === "SUSPENDUE"
+                      ? "en attente de renouvellement (formulaire « Rejoindre »)"
+                      : `du ${dateLongue(adhesion.debut)}${adhesion.fin ? ` au ${dateLongue(adhesion.fin)}` : ""}`}
                 </span>
                 {adhesion.attentes && <span className={styles.depuis}>« {adhesion.attentes} »</span>}
               </span>
