@@ -1,0 +1,206 @@
+/* =====================================================================
+   Outil « QR codes » : réglages à gauche, aperçu à droite sur ordinateur ;
+   sur téléphone, l'aperçu d'abord, les réglages dessous.
+   ===================================================================== */
+
+.grille {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  padding-bottom: 40px;
+}
+
+@media (min-width: 900px) {
+  .grille {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: 28px;
+  }
+}
+
+.reglages {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 20px;
+  border: 1px solid var(--trait);
+  border-radius: 18px;
+  background: var(--surface);
+}
+
+.champ {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.champ label,
+.libelle {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--blanc);
+}
+
+/* 16px minimum : en dessous, iOS zoome sur le champ. */
+.champ input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--trait);
+  border-radius: 12px;
+  background: var(--surface-champ);
+  color: var(--blanc);
+  font: inherit;
+  font-size: 1rem;
+}
+
+.champ input::placeholder {
+  color: var(--texte-discret);
+}
+
+.champ input:focus {
+  outline: none;
+  border-color: var(--rouge);
+}
+
+.champ input[aria-invalid="true"] {
+  border-color: var(--erreur);
+}
+
+.lienFinal {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--surface-champ);
+  color: var(--texte-doux);
+  font-size: 0.84rem;
+  overflow-wrap: anywhere;
+}
+
+.erreur {
+  color: var(--erreur);
+  font-size: 0.88rem;
+}
+
+.aide,
+.etat {
+  color: var(--texte-discret);
+  font-size: 0.86rem;
+}
+
+.etat {
+  min-height: 1.4em;
+  color: var(--texte-doux);
+}
+
+.deux {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.case {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.case input {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  accent-color: var(--rouge);
+}
+
+.groupe {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.choix {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.choix button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--trait);
+  border-radius: 12px;
+  background: none;
+  color: var(--blanc);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.choix button[aria-pressed="true"] {
+  border-color: var(--rouge);
+  background: var(--lueur);
+}
+
+.pastille {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  outline: 3px solid;
+  outline-offset: -6px;
+  border: 1px solid var(--trait);
+}
+
+/* ---------- Aperçu ---------- */
+
+.apercu {
+  order: -1;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+@media (min-width: 900px) {
+  .apercu {
+    order: 0;
+    position: sticky;
+    top: 16px;
+    align-self: start;
+  }
+}
+
+.scene {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 340px;
+  padding: clamp(18px, 4vw, 36px);
+  border: 1px solid var(--trait-rouge);
+  border-radius: 22px;
+  background: radial-gradient(circle at 50% 40%, var(--trait-rouge), transparent 65%), var(--fond-profond);
+}
+
+.qrApercu,
+.carteApercu {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 14px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+
+.qrApercu {
+  width: min(100%, 360px);
+}
+
+.carteApercu {
+  width: min(100%, 400px);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
