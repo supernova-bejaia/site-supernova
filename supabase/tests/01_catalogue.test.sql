@@ -13,7 +13,7 @@ select is(
    where n.nspname = 'public' and c.relkind in ('r', 'p')),
   'acces_admin acces_contact adhesion article centre_interet contact contact_organisation '
   'coordonnee_contact departement evenement fonction inscription_evenement interet_adhesion '
-  'occupation partenaire_evenement personne photo_evenement saison suivi_evenement',
+  'occupation partenaire_evenement personne photo_evenement ressource saison suivi_evenement',
   'Tables connues (toute nouvelle table a ses tests)'
 );
 

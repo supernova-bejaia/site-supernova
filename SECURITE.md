@@ -40,11 +40,12 @@ Chaque résultat attendu reprend la règle écrite dans le README ou dans `docs/
 | `05_carnet.test.sql` | contacts **Équipe, Restreint et Privé**, coordonnées, accès partagés, transferts | 178 |
 | `06_evenements.test.sql` | événements, photos, suivi, partenaires, inscriptions, **coordonnées des inscrits**, stockage `evenements` | 186 |
 | `07_formulaires_publics.test.sql` | formulaires publics : abus, envois en masse, données piégées | 52 |
-| **Total** | | **820** |
+| `08_ressources.test.sql` | ressources utiles (arrivées sur `main` pendant l'audit) | 25 |
+| **Total** | | **845** |
 
 **Lancer les tests** : `npm run test:db` (sans Docker : base PostgreSQL en mémoire, PGlite, avec une imitation minimale de Supabase), ou `supabase start` puis `supabase test db` (avec Docker). Les mêmes fichiers servent aux deux.
 
-**Avant les corrections** : 11 échecs (`05` : 1, suppression d'un contact partenaire ; `06` : 4, partenaires modifiés à l'aveugle ; `07` : 4 sur les données piégées, et le 6e envoi d'une même adresse accepté, le reste du fichier ne pouvant pas tourner sans compteur). **Après** : 820 réussis, 0 en échec.
+**Avant les corrections** : 11 échecs (`05` : 1, suppression d'un contact partenaire ; `06` : 4, partenaires modifiés à l'aveugle ; `07` : 4 sur les données piégées, et le 6e envoi d'une même adresse accepté, le reste du fichier ne pouvant pas tourner sans compteur). **Après** : 820 réussis, 0 en échec ; 845 après la fusion de `main` (tests des ressources utiles ajoutés).
 
 Points d'attention demandés, vérifiés par les tests :
 
@@ -117,5 +118,11 @@ Points d'attention demandés, vérifiés par les tests :
 
 ## 4. Mise en ligne
 
-1. **Appliquer la migration avant le code** (règle du README) : `supabase/migrations/20261204140000_audit_securite.sql`, depuis la CLI Supabase (`supabase db push`) ou l'éditeur SQL du tableau de bord. Le code reste compatible si la migration n'est pas encore appliquée (le message « trop de demandes » n'apparaît simplement jamais).
-2. Fusionner la pull request.
+1. Vérifier dans Supabase (Database → Migrations) que la dernière migration appliquée est `20261204073918_direction_modifier_fiche`. La migration remplace trois fonctions d'inscription par leur version du dépôt : une modification faite directement dans Supabase serait écrasée.
+2. **Appliquer la migration avant le code** (règle du README) : `supabase/migrations/20261204140000_audit_securite.sql`, depuis la CLI Supabase (`supabase db push`) ou l'éditeur SQL du tableau de bord. Le code reste compatible si la migration n'est pas encore appliquée (le message « trop de demandes » n'apparaît simplement jamais).
+3. Fusionner la pull request.
+
+### Revenir en arrière
+
+- **Le site** : sur Vercel, Deployments, déploiement précédent, « Instant Rollback ». L'ancien site fonctionne avec la migration appliquée (mêmes fonctions, mêmes paramètres) : inutile d'annuler la base. Seule différence : au-delà de 5 envois par heure pour une adresse, l'ancien site affiche un message d'erreur général au lieu de « réessayez plus tard ».
+- **La base**, si la migration elle-même pose problème : coller `supabase/annulations/20261204140000_audit_securite_annuler.sql` dans l'éditeur SQL de Supabase. Il remet les fonctions, les droits, les règles et les déclencheurs exactement comme avant, et retire la migration de l'historique. Aucune donnée n'est perdue. `node scripts/tests-base/annulation.mjs` le vérifie (migration, puis annulation, puis comparaison avec l'état d'avant).

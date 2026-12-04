@@ -205,6 +205,8 @@ Deux façons de les lancer, sur une base locale uniquement (jamais sur le projet
 
 Chaque fichier s'exécute dans une transaction annulée : rien ne reste dans la base.
 
+Une migration délicate peut avoir son annulation dans `supabase/annulations/` (`<migration>_annuler.sql`, jamais appliquée automatiquement). `node scripts/tests-base/annulation.mjs` vérifie que chacune remet la base exactement dans l'état d'avant sa migration.
+
 ## Déploiement
 
 Le site est déployé sur Vercel à partir de ce dépôt : chaque envoi sur la branche `main` met le site en ligne. Les deux variables d'environnement doivent être définies dans le projet Vercel pour que le site fonctionne.
