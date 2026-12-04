@@ -132,6 +132,7 @@ Sous Windows PowerShell, si l'exécution de `npm` est bloquée, utiliser `npm.cm
 | `npm run lint` | Vérifie le code avec ESLint |
 | `npm run build` | Construit la version de production (Supabase doit être joignable : les pages publiques sont préparées à partir de la base) |
 | `npm run start` | Sert la version de production construite |
+| `npm run test:db` | Teste les droits de la base (tous les fichiers de `supabase/tests/`), sans Docker ni connexion à Supabase |
 
 ## Variables d'environnement
 
@@ -191,6 +192,17 @@ En résumé :
 Toute évolution du schéma s'écrit dans un nouveau fichier de migration.
 
 Chaque migration est testée avant d'être appliquée : elle est exécutée dans une transaction annulée, avec des comptes fictifs de chaque niveau, puis on vérifie que rien n'est resté dans la base.
+
+### Tests des droits (`supabase/tests/`)
+
+Pour chaque table et chaque fonction, les tests essaient toutes les opérations (lire, ajouter, modifier, supprimer, appeler) avec six comptes fictifs : visiteur non connecté, compte connecté sans accès, membre du Noyau, Head of, direction (Chief Supervisor) et propriétaire. Ils vérifient que la base permet exactement ce que décrit [docs/modele-de-donnees.md](docs/modele-de-donnees.md), rien de plus. Une nouvelle table ou une nouvelle fonction ouverte au site fait échouer `01_catalogue.test.sql` tant qu'elle n'a pas ses tests.
+
+Deux façons de les lancer, sur une base locale uniquement (jamais sur le projet de production) :
+
+- **Sans Docker** : `npm run test:db`. Une base PostgreSQL en mémoire (PGlite) reçoit une imitation minimale de Supabase (`scripts/tests-base/supabase-simule.sql` : rôles, `auth.uid()`, stockage), puis toutes les migrations du dépôt, puis les tests. `npm run test:db 07` ne lance que les fichiers dont le nom contient `07`.
+- **Avec Docker et la CLI Supabase** : `supabase start`, puis `supabase test db` (pgTAP). Les mêmes fichiers servent aux deux.
+
+Chaque fichier s'exécute dans une transaction annulée : rien ne reste dans la base.
 
 ## Déploiement
 

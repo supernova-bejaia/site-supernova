@@ -333,6 +333,15 @@ Une adhésion Orbite est reconduite automatiquement **une seule fois** : on reno
 
 L'email et le téléphone d'une fiche ne changent ni par un formulaire public ni par la personne elle-même. Le Président et le Chief Supervisor corrigent toute fiche : prénom, nom, email, téléphone et études (`fiche_a_modifier`, `modifier_fiche_personne`, migration du 4 décembre 2026). Dans « Mon compte », un membre modifie son prénom, son nom et ses études (`modifier_mon_profil`).
 
+## Audit de sécurité (migration du 4 décembre 2026)
+
+Migration `20261204140000_audit_securite.sql`, détail et raisons dans [SECURITE.md](../SECURITE.md).
+
+- **Inscriptions en masse** : les formulaires publics (`inscrire_orbite`, `inscrire_evenement`) acceptent au plus 5 envois par heure pour une même adresse email (par formulaire, et par événement), et au plus 300 inscriptions en 10 minutes pour tout le site. Au-delà, la base répond `TROP_DE_DEMANDES` et le site affiche « Réessayez dans une heure ». Le compteur est la table `prive.tentative_inscription` : schéma `prive`, fermé au site ; l'email n'y est gardé que sous forme d'empreinte (sha256) et chaque ligne est effacée après une heure.
+- **Données piégées** : les noms, prénoms et études envoyés par un formulaire public refusent les caractères de contrôle (saut de ligne, tabulation…) ; les caractères invisibles de mise en forme (retournement du texte, espaces sans largeur) sont retirés (`texte_propre`, fonction interne).
+- **Partenaires d'un événement** : un Head of ou la direction ne modifie ni ne supprime le lien vers un contact du carnet qu'il ne voit pas (contact privé ou restreint d'un autre).
+- **Contact supprimé** : un contact lié comme partenaire peut être supprimé du carnet ; le partenaire reste dans le bilan de l'événement sous le nom « Contact retiré du carnet ».
+
 ## Décisions prises par rapport au MLD d'origine
 
 | Sujet | MLD d'origine | Décision |
