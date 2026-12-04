@@ -162,3 +162,65 @@ export async function modifierContact(supabase, idContact, valeurs, { modifierCo
 
   return {};
 }
+
+// Les accès d'un contact Restreint : membres autorisés + membres qu'on peut
+// encore autoriser. La base ne répond qu'au référent.
+export async function lireAccesContact(supabase, idContact, idReferent) {
+  const [{ data: lignes, error }, { data: membres, error: erreurMembres }] = await Promise.all([
+    supabase.from("acces_contact").select("id_membre").eq("id_contact", idContact),
+    supabase.rpc("liste_membres"),
+  ]);
+
+  if (error) throw new Error(error.message);
+  if (erreurMembres) throw new Error(erreurMembres.message);
+
+  const idsAutorises = new Set((lignes ?? []).map((ligne) => ligne.id_membre));
+  const tous = membres ?? [];
+
+  return {
+    autorises: tous.filter((membre) => idsAutorises.has(membre.id_personne)),
+    candidats: tous.filter(
+      (membre) => !idsAutorises.has(membre.id_personne) && membre.id_personne !== idReferent
+    ),
+  };
+}
+
+// Autorise un membre à voir les coordonnées.
+// Renvoie {} ou { refus: "droits" | "deja" }.
+export async function accorderAcces(supabase, idContact, idMembre) {
+  const { error } = await supabase
+    .from("acces_contact")
+    .insert({ id_contact: idContact, id_membre: idMembre });
+
+  if (error?.code === "23505") return { refus: "deja" };
+  if (error?.code === ACCES_REFUSE || error?.code === CONTRAINTE_NON_RESPECTEE) {
+    return { refus: "droits" };
+  }
+  if (error) throw new Error(error.message);
+  return {};
+}
+
+// Retire l'accès d'un membre.
+export async function retirerAcces(supabase, idContact, idMembre) {
+  const { error } = await supabase
+    .from("acces_contact")
+    .delete()
+    .eq("id_contact", idContact)
+    .eq("id_membre", idMembre);
+
+  if (error?.code === ACCES_REFUSE) return { refus: "droits" };
+  if (error) throw new Error(error.message);
+  return {};
+}
+
+// Membres qu'on peut autoriser en créant un contact : tous, sauf soi-même
+// (la base refuse qu'on s'accorde un accès à soi).
+export async function listerMembresAutorisables(supabase) {
+  const [{ data: membres, error }, { data: moi }] = await Promise.all([
+    supabase.rpc("liste_membres"),
+    supabase.rpc("ma_personne"),
+  ]);
+
+  if (error) throw new Error(error.message);
+  return (membres ?? []).filter((membre) => membre.id_personne !== moi);
+}

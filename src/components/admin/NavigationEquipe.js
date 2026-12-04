@@ -20,6 +20,8 @@ import styles from "./NavigationEquipe.module.css";
 //   Téléphone  : le logo en haut ; une barre en bas, à portée de pouce :
 //                Accueil, Événements, « + » (ajouter), Contacts, « Plus »
 //                (les autres outils, mon compte et « Paramètres »).
+// Les liens utiles de l'association (site, Drive, Instagram…) sont dans
+// « Ressources utiles » : on les ouvre sans quitter l'espace équipe.
 //
 // prefetch={false} : ces pages dépendent de la session ; le navigateur ne
 // les charge pas à l'avance et n'en garde donc pas de version périmée.
@@ -31,6 +33,7 @@ const PAGES = [
   { href: "/admin/articles", libelle: "Articles", icone: "articles" },
   // L'annuaire (Noyau et Orbite) : Head of et plus.
   { href: "/admin/personnes", libelle: "Annuaire", icone: "annuaire", niveauMin: 2 },
+  { href: "/admin/ressources", libelle: "Ressources utiles", icone: "ressources" },
 ];
 const MON_COMPTE = { href: "/admin/mon-compte", libelle: "Mon compte", icone: "compte" };
 // Sur téléphone, ces pages ont leur bouton dans la barre du bas ; les
@@ -200,6 +203,7 @@ const TRACES = {
   ),
   articles: <path d="M5 3h10l4 4v14H5zM9 12h6M9 16h6" />,
   annuaire: <path d="M4 4h16v16H4zM4 9h16M9 9v11" />,
+  ressources: <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />,
   compte: (
     <>
       <circle cx="12" cy="8" r="4" />

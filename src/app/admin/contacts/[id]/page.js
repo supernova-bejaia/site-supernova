@@ -3,10 +3,12 @@ import Link from "next/link";
 import { verifierAccesAdmin } from "@/lib/acces-admin";
 import { dateLongue } from "@/lib/dates";
 import { VISIBILITES } from "@/lib/validation-contact";
-import { lireContact } from "@/services/contacts";
+import { lireContact, lireAccesContact } from "@/services/contacts";
+import { accorderAccesContact, retirerAccesContact } from "@/actions/contacts";
 import pageStyles from "../../admin.module.css";
 import articlesStyles from "@/components/admin/Articles.module.css";
 import styles from "@/components/contacts/Contacts.module.css";
+
 
 export const metadata = {
   title: "Contact — Espace équipe",
@@ -81,9 +83,32 @@ async function FicheContact({ params, searchParams }) {
           Contact enregistré. Vous en êtes le référent.
         </p>
       )}
+      
+      {etat === "ajoute-acces-erreur" && (
+        <p className={pageStyles.erreur} role="alert">
+          Contact enregistré, mais certains accès n&apos;ont pas pu être donnés. Vérifiez la
+          section « Qui a accès aux coordonnées » plus bas.
+        </p>
+      )}
+
       {etat === "modifie" && (
         <p className={styles.notification} role="status">
           Modifications enregistrées.
+        </p>
+      )}
+      {etat === "acces-ajoute" && (
+        <p className={styles.notification} role="status">
+          Accès accordé.
+        </p>
+      )}
+      {etat === "acces-retire" && (
+        <p className={styles.notification} role="status">
+          Accès retiré.
+        </p>
+      )}
+      {etat === "acces-erreur" && (
+        <p className={pageStyles.erreur} role="alert">
+          L&apos;opération n&apos;a pas pu être faite. Réessayez dans un instant.
         </p>
       )}
 
@@ -208,6 +233,13 @@ async function FicheContact({ params, searchParams }) {
         </dl>
       </section>
 
+      {contact.estReferent && contact.visibilite === "RESTREINT" && (
+        <SectionAcces
+          supabase={supabase}
+          idContact={contact.id_contact}
+          idReferent={contact.referent?.id_personne}
+        />
+      )}
       {contact.notes && (
         <section className={styles.blocFiche} aria-labelledby="titre-notes">
           <h2 id="titre-notes" className={styles.titreBloc}>
@@ -217,5 +249,90 @@ async function FicheContact({ params, searchParams }) {
         </section>
       )}
     </article>
+  );
+}
+
+// Initiales d'un membre : « Mehdi Berkati » → « MB ».
+const initiales = (membre) =>
+  `${membre.prenom?.[0] ?? ""}${membre.nom?.[0] ?? ""}`.toUpperCase();
+
+async function SectionAcces({ supabase, idContact, idReferent }) {
+  let donnees = null;
+  try {
+    donnees = await lireAccesContact(supabase, idContact, idReferent);
+  } catch (erreur) {
+    console.error("Lecture des accès impossible :", erreur.message);
+  }
+
+  return (
+    <section className={styles.blocFiche} aria-labelledby="titre-acces">
+      <h2 id="titre-acces" className={styles.titreBloc}>
+        Qui a accès aux coordonnées
+      </h2>
+
+      {!donnees ? (
+        <p className={pageStyles.erreur} role="alert">
+          La liste des accès n&apos;a pas pu être chargée.
+        </p>
+      ) : (
+        <>
+          {donnees.autorises.length === 0 ? (
+            <p className={styles.vide}>Pour l&apos;instant, vous êtes la seule personne à voir les coordonnées.</p>
+          ) : (
+            <ul className={styles.accesListe}>
+              {donnees.autorises.map((membre) => (
+                <li key={membre.id_personne} className={styles.accesMembre}>
+                  <form action={retirerAccesContact}>
+                    <input type="hidden" name="id_contact" value={idContact} />
+                    <input type="hidden" name="id_membre" value={membre.id_personne} />
+                    <span className={styles.accesAvatar} aria-hidden="true">
+                      {initiales(membre)}
+                    </span>
+                    <span className={styles.accesNom}>
+                      {membre.prenom} {membre.nom}
+                    </span>
+                    <button
+                      type="submit"
+                      className={styles.accesRetirer}
+                      aria-label={`Retirer l'accès de ${membre.prenom} ${membre.nom}`}
+                    >
+                      Retirer
+                    </button>
+                  </form>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {donnees.candidats.length > 0 && (
+            <form action={accorderAccesContact} className={styles.accesAjout}>
+              <input type="hidden" name="id_contact" value={idContact} />
+              <label htmlFor="id_membre" className={styles.accesEtiquette}>
+                Autoriser un membre à voir les coordonnées
+              </label>
+              <select
+                id="id_membre"
+                name="id_membre"
+                required
+                defaultValue=""
+                className={styles.accesSelect}
+              >
+                <option value="" disabled>
+                  Choisir un membre…
+                </option>
+                {donnees.candidats.map((membre) => (
+                  <option key={membre.id_personne} value={membre.id_personne}>
+                    {membre.prenom} {membre.nom}
+                  </option>
+                ))}
+              </select>
+              <button type="submit" className={styles.accesAutoriser}>
+                Autoriser
+              </button>
+            </form>
+          )}
+        </>
+      )}
+    </section>
   );
 }

@@ -570,3 +570,154 @@
     width: auto;
   }
 }
+
+/* ---------- Qui a accès aux coordonnées (référent, contact Restreint) ---------- */
+
+.accesListe {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.accesMembre {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 8px 8px 8px 12px;
+  border: 1px solid var(--trait);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.accesMembre form {
+  display: contents;
+}
+
+.accesAvatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--trait-rouge);
+  border-radius: 50%;
+  background: rgba(231, 14, 23, 0.18);
+  color: var(--blanc);
+  font-family: var(--police-annotation), system-ui, sans-serif;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.accesNom {
+  flex: 1;
+  min-width: 0;
+  color: var(--blanc);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.accesRetirer {
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--trait);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--texte-doux);
+  font: inherit;
+  font-family: var(--police-annotation), system-ui, sans-serif;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color var(--duree-courte) ease, color var(--duree-courte) ease;
+}
+
+.accesRetirer:hover,
+.accesRetirer:focus-visible {
+  border-color: var(--rouge);
+  color: var(--blanc);
+}
+
+.accesAjout {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border: 1px dashed var(--trait);
+  border-radius: 14px;
+}
+
+.accesEtiquette {
+  color: var(--blanc);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.accesSelect {
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 14px;
+  border: 1px solid var(--trait);
+  border-radius: 12px;
+  background: var(--surface-champ);
+  color: var(--blanc);
+  font: inherit;
+  font-size: 1rem;
+  color-scheme: dark;
+}
+
+.accesSelect:focus {
+  outline: none;
+  border-color: var(--rouge);
+  box-shadow: 0 0 0 3px rgba(231, 14, 23, 0.25);
+}
+
+.accesAutoriser {
+  min-height: 52px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--rouge);
+  color: #ffffff;
+  font: inherit;
+  font-family: var(--police-annotation), system-ui, sans-serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: filter var(--duree-courte) ease;
+}
+
+.accesAutoriser:hover {
+  filter: brightness(1.12);
+}
+
+.accesAutoriser:focus-visible {
+  outline: 2px solid var(--blanc);
+  outline-offset: 2px;
+}
+
+@media (min-width: 640px) {
+  .accesAjout {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .accesEtiquette {
+    flex-basis: 100%;
+  }
+
+  .accesSelect {
+    flex: 1;
+    width: auto;
+  }
+}
