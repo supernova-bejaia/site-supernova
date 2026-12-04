@@ -9,6 +9,9 @@ import {
 
 const MESSAGE_FERME = "Les inscriptions à cet événement sont fermées.";
 
+const MESSAGE_TROP =
+  "Trop d'inscriptions envoyées en peu de temps. Réessayez dans une heure : si c'est déjà fait, votre inscription est bien enregistrée.";
+
 const MESSAGE_ERREUR_GENERALE =
   "L'inscription n'a pas pu être enregistrée. Vérifiez votre connexion et réessayez dans un instant.";
 
@@ -47,7 +50,8 @@ export async function inscrireOrbite(etatPrecedent, formData) {
   }
 
   try {
-    await enregistrerInscriptionOrbite(valeurs);
+    const { trop } = await enregistrerInscriptionOrbite(valeurs);
+    if (trop) return { ok: false, erreurs: {}, message: MESSAGE_TROP };
   } catch (erreur) {
     // On journalise la cause technique, sans aucune donnée personnelle.
     console.error("Inscription Orbite en échec :", erreur.message);
@@ -80,12 +84,13 @@ export async function inscrireEvenement(etatPrecedent, formData) {
   }
 
   try {
-    const { ferme } = await enregistrerInscriptionEvenement(
+    const { ferme, trop } = await enregistrerInscriptionEvenement(
       idEvenement,
       valeurs,
       formData.get("orbite") === "on"
     );
     if (ferme) return { ok: false, erreurs: {}, message: MESSAGE_FERME };
+    if (trop) return { ok: false, erreurs: {}, message: MESSAGE_TROP };
   } catch (erreur) {
     console.error("Inscription à un événement en échec :", erreur.message);
     return { ok: false, erreurs: {}, message: MESSAGE_ERREUR_GENERALE };

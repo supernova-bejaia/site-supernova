@@ -1,0 +1,264 @@
+-- Outils communs aux tests de droits (inclus par chaque fichier avec \ir).
+--
+-- Tout est créé DANS la transaction du fichier de tests, puis annulé par son
+-- « rollback » final : rien ne reste dans la base.
+--
+--   tests.compte      les comptes fictifs, un par niveau ;
+--   tests.essayer()   tente une requête avec les droits d'un compte, puis
+--                     ANNULE son effet : « ok:<lignes> » ou « refus:<code> » ;
+--   tests.valeur()    idem, mais renvoie la première valeur du résultat ;
+--   tests.executer()  tente une requête et GARDE son effet (scénarios) ;
+--   tests.matrice()   un test pgTAP par compte, à partir d'une ligne
+--                     « visiteur=refus:42501 membre=ok:2 … ».
+--
+-- Codes utiles : 42501 droit refusé (privilège ou règle RLS), 23514
+-- contrainte, 22023 valeur refusée par une fonction, P0001 refus métier.
+
+create extension if not exists pgtap with schema extensions;
+
+create schema tests;
+
+-- ---------------------------------------------------------------------
+-- Comptes : un par niveau. Les identifiants sont fixes, pour être lus
+-- facilement dans les tests.
+--   U = compte de connexion (auth.users), P = fiche personne
+-- ---------------------------------------------------------------------
+create table tests.compte (nom text primary key, id uuid, role text not null);
+insert into tests.compte values
+  ('visiteur',     null,                                   'anon'),
+  ('sans_acces',   '00000000-0000-0000-0001-000000000001', 'authenticated'),
+  ('membre',       '00000000-0000-0000-0001-000000000002', 'authenticated'),
+  ('membre2',      '00000000-0000-0000-0001-000000000003', 'authenticated'),
+  ('head_of',      '00000000-0000-0000-0001-000000000004', 'authenticated'),
+  ('direction',    '00000000-0000-0000-0001-000000000005', 'authenticated'),
+  ('proprietaire', '00000000-0000-0000-0001-000000000006', 'authenticated');
+
+-- ---------------------------------------------------------------------
+-- Exécution avec les droits d'un compte.
+-- ---------------------------------------------------------------------
+create function tests.essayer(p_qui text, p_sql text, p_annuler boolean default true)
+returns text
+language plpgsql
+as $$
+declare
+  v_id     uuid;
+  v_role   text;
+  v_avant  text := current_user;
+  v_lignes bigint;
+  v_etat   text;
+  v_msg    text;
+  v_res    text;
+begin
+  select c.id, c.role into v_id, v_role from tests.compte c where c.nom = p_qui;
+  if v_role is null then
+    raise exception 'Compte de test inconnu : %', p_qui;
+  end if;
+
+  begin
+    perform set_config('role', v_role, true);
+    perform set_config('request.jwt.claim.sub', coalesce(v_id::text, ''), true);
+    perform set_config('request.jwt.claims',
+      json_build_object('sub', v_id, 'role', v_role)::text, true);
+
+    execute p_sql;
+    get diagnostics v_lignes = row_count;
+
+    if p_annuler then
+      -- Exception volontaire : annule tout ce que la requête a écrit.
+      raise exception using errcode = 'TSTOK', message = v_lignes::text;
+    end if;
+    v_res := 'ok:' || v_lignes;
+  exception
+    when sqlstate 'TSTOK' then
+      v_res := 'ok:' || sqlerrm;
+    when others then
+      get stacked diagnostics v_etat = returned_sqlstate, v_msg = message_text;
+      -- Une requête de test mal écrite ne doit jamais passer pour un refus.
+      if v_etat in ('42601', '42703', '42P01', '42883', '42804', '42P02', '42725') then
+        raise exception 'Requête de test invalide (%) : % — %', v_etat, v_msg, p_sql;
+      end if;
+      v_res := 'refus:' || v_etat;
+  end;
+
+  perform set_config('role', v_avant, true);
+  perform set_config('request.jwt.claim.sub', '', true);
+  perform set_config('request.jwt.claims', '', true);
+  return v_res;
+end;
+$$;
+
+create function tests.executer(p_qui text, p_sql text)
+returns text
+language sql
+as $$ select tests.essayer(p_qui, p_sql, false) $$;
+
+-- Première valeur (texte) du résultat, ou « refus:<code> ». Effet annulé.
+create function tests.valeur(p_qui text, p_sql text)
+returns text
+language plpgsql
+as $$
+declare
+  v_id   uuid;
+  v_role text;
+  v_avant text := current_user;
+  v_val  text;
+  v_etat text;
+  v_msg  text;
+begin
+  select c.id, c.role into v_id, v_role from tests.compte c where c.nom = p_qui;
+  if v_role is null then
+    raise exception 'Compte de test inconnu : %', p_qui;
+  end if;
+  begin
+    perform set_config('role', v_role, true);
+    perform set_config('request.jwt.claim.sub', coalesce(v_id::text, ''), true);
+    perform set_config('request.jwt.claims',
+      json_build_object('sub', v_id, 'role', v_role)::text, true);
+    execute p_sql into v_val;
+    raise exception using errcode = 'TSTOK', message = coalesce(v_val, '<null>');
+  exception
+    when sqlstate 'TSTOK' then
+      v_val := sqlerrm;
+    when others then
+      get stacked diagnostics v_etat = returned_sqlstate, v_msg = message_text;
+      if v_etat in ('42601', '42703', '42P01', '42883', '42804', '42P02', '42725') then
+        raise exception 'Requête de test invalide (%) : % — %', v_etat, v_msg, p_sql;
+      end if;
+      v_val := 'refus:' || v_etat;
+  end;
+  perform set_config('role', v_avant, true);
+  perform set_config('request.jwt.claim.sub', '', true);
+  perform set_config('request.jwt.claims', '', true);
+  return v_val;
+end;
+$$;
+
+-- Un test par compte : « visiteur=refus:42501 sans_acces=ok:0 membre=ok:2 ».
+create function tests.matrice(p_sql text, p_attendus text, p_quoi text)
+returns setof text
+language plpgsql
+as $$
+declare
+  v_paire text;
+begin
+  foreach v_paire in array regexp_split_to_array(btrim(p_attendus), '\s+') loop
+    return next is(
+      tests.essayer(split_part(v_paire, '=', 1), p_sql),
+      split_part(v_paire, '=', 2),
+      p_quoi || ' — ' || split_part(v_paire, '=', 1)
+    );
+  end loop;
+end;
+$$;
+
+-- Les cinq niveaux demandés par l'audit, dans l'ordre.
+-- (membre2 et proprietaire servent aux cas particuliers.)
+
+-- ---------------------------------------------------------------------
+-- Jeu de données. Créé avec les droits du propriétaire des tables (les
+-- règles RLS ne s'appliquent pas à lui).
+-- ---------------------------------------------------------------------
+insert into auth.users (id, email)
+select c.id, c.nom || '@test.local' from tests.compte c where c.id is not null;
+
+-- Personnes : P2 à P6 = comptes, P10 = Orbite, P11 = ancien membre.
+insert into public.personne (id_personne, nom, prenom, email, tel, etablissement, filiere, annee) values
+  ('00000000-0000-0000-0002-000000000002', 'Membre',    'Mia',   'mia@test.local',   '0550000002', 'Université de Béjaïa', 'Informatique', 'L3'),
+  ('00000000-0000-0000-0002-000000000003', 'Membre',    'Malik', 'malik@test.local', '0550000003', 'Université de Béjaïa', 'Droit',        'M1'),
+  ('00000000-0000-0000-0002-000000000004', 'Head',      'Hana',  'hana@test.local',  '0550000004', 'Université de Béjaïa', 'Gestion',      'M2'),
+  ('00000000-0000-0000-0002-000000000005', 'Direction', 'Dina',  'dina@test.local',  '0550000005', 'Université de Béjaïa', 'Médecine',     '5e année'),
+  ('00000000-0000-0000-0002-000000000006', 'Proprio',   'Paul',  'paul@test.local',  '0550000006', 'Université de Béjaïa', 'Physique',     'Doctorat'),
+  ('00000000-0000-0000-0002-000000000010', 'Orbite',    'Omar',  'omar@test.local',  '0550000010', 'Université de Béjaïa', 'Chimie',       'L1'),
+  ('00000000-0000-0000-0002-000000000011', 'Ancien',    'Alex',  'alex@test.local',  '0550000011', 'Université de Béjaïa', 'Biologie',     'M2');
+
+insert into public.acces_admin (id_utilisateur, id_personne, proprietaire) values
+  ('00000000-0000-0000-0001-000000000002', '00000000-0000-0000-0002-000000000002', false),
+  ('00000000-0000-0000-0001-000000000003', '00000000-0000-0000-0002-000000000003', false),
+  ('00000000-0000-0000-0001-000000000004', '00000000-0000-0000-0002-000000000004', false),
+  ('00000000-0000-0000-0001-000000000005', '00000000-0000-0000-0002-000000000005', false),
+  ('00000000-0000-0000-0001-000000000006', '00000000-0000-0000-0002-000000000006', true);
+
+-- Adhésions : Noyau actif pour P2 à P6, Orbite pour P10, Noyau clôturé pour P11.
+insert into public.adhesion (id_adhesion, id_personne, id_saison, type, statut)
+select ('00000000-0000-0000-0012-0000000000' || lpad(n::text, 2, '0'))::uuid,
+       ('00000000-0000-0000-0002-0000000000' || lpad(n::text, 2, '0'))::uuid,
+       (select id_saison from public.saison where statut = 'ACTIVE'),
+       case when n = 10 then 'ORBITE' else 'NOYAU' end,
+       case when n = 11 then 'CLOTUREE' else 'ACTIVE' end
+from unnest(array[2, 3, 4, 5, 6, 10, 11]) as n;
+
+insert into public.interet_adhesion (id_adhesion, id_centre_interet)
+select '00000000-0000-0000-0012-000000000010', id_centre_interet
+from public.centre_interet order by nom limit 2;
+
+-- Fonctions : Hana Head of Events, Dina Chief Supervisor ; deux mandats
+-- terminés avec un motif (Alex, ancien membre, et Mia).
+insert into public.occupation (id_occupation, id_personne, code_fonction, id_departement, debut, fin, motif_fin) values
+  ('00000000-0000-0000-0011-000000000001', '00000000-0000-0000-0002-000000000004', 'HEAD_OF',
+     (select id_departement from public.departement where nom = 'Events'), current_date - 30, null, null),
+  ('00000000-0000-0000-0011-000000000002', '00000000-0000-0000-0002-000000000005', 'CHIEF_SUPERVISOR',
+     null, current_date - 30, null, null),
+  ('00000000-0000-0000-0011-000000000003', '00000000-0000-0000-0002-000000000011', 'HEAD_OF',
+     (select id_departement from public.departement where nom = 'Marketing'), current_date - 200, current_date - 100, 'Motif confidentiel'),
+  ('00000000-0000-0000-0011-000000000004', '00000000-0000-0000-0002-000000000002', 'HEAD_OF',
+     (select id_departement from public.departement where nom = 'Membres'), current_date - 90, current_date - 60, 'Motif de Mia');
+
+-- Articles : A1 publié (Hana), A2 brouillon de Mia, A3 brouillon de Malik, A4 archivé.
+insert into public.article (id_article, titre, slug, statut, id_auteur, published_at) values
+  ('00000000-0000-0000-0003-000000000001', 'Publié',    'publie',    'PUBLIE',    '00000000-0000-0000-0001-000000000004', now() - interval '2 days'),
+  ('00000000-0000-0000-0003-000000000002', 'Brouillon', 'brouillon', 'BROUILLON', '00000000-0000-0000-0001-000000000002', null),
+  ('00000000-0000-0000-0003-000000000003', 'Autre',     'autre',     'BROUILLON', '00000000-0000-0000-0001-000000000003', null),
+  ('00000000-0000-0000-0003-000000000004', 'Archivé',   'archive',   'ARCHIVE',   '00000000-0000-0000-0001-000000000004', now() - interval '9 days');
+
+-- Événements : E1 publié à venir avec inscription, E2 brouillon de Mia,
+-- E3 brouillon de Malik, E4 terminé, E5 publié sans inscription.
+insert into public.evenement (id_evenement, slug, titre, lieu_nom, lieu_ville, debut, statut, inscription_requise, id_auteur, published_at) values
+  ('00000000-0000-0000-0004-000000000001', 'e1', 'À venir',     'Campus', 'Béjaïa', now() + interval '10 days', 'PUBLIE',    true,  '00000000-0000-0000-0001-000000000004', now() - interval '1 day'),
+  ('00000000-0000-0000-0004-000000000002', 'e2', 'Brouillon',   'Campus', 'Béjaïa', now() + interval '20 days', 'BROUILLON', true,  '00000000-0000-0000-0001-000000000002', null),
+  ('00000000-0000-0000-0004-000000000003', 'e3', 'Autre',       'Campus', 'Béjaïa', now() + interval '20 days', 'BROUILLON', false, '00000000-0000-0000-0001-000000000003', null),
+  ('00000000-0000-0000-0004-000000000004', 'e4', 'Terminé',     'Campus', 'Béjaïa', now() - interval '30 days', 'TERMINE',   true,  '00000000-0000-0000-0001-000000000004', now() - interval '40 days'),
+  ('00000000-0000-0000-0004-000000000005', 'e5', 'Sans inscription', 'Campus', 'Béjaïa', now() + interval '5 days', 'PUBLIE', false, '00000000-0000-0000-0001-000000000004', now() - interval '1 day');
+
+insert into public.photo_evenement (id_photo, id_evenement, chemin, texte_alternatif, ordre, validee) values
+  ('00000000-0000-0000-0005-000000000001', '00000000-0000-0000-0004-000000000001', 'e1/validee.webp',     'Photo validée',     0, true),
+  ('00000000-0000-0000-0005-000000000002', '00000000-0000-0000-0004-000000000001', 'e1/non-validee.webp', 'Photo non validée', 1, false),
+  ('00000000-0000-0000-0005-000000000003', '00000000-0000-0000-0004-000000000002', 'e2/validee.webp',     'Photo d''un brouillon', 0, true);
+
+insert into public.suivi_evenement (id_evenement, id_responsable, difficultes) values
+  ('00000000-0000-0000-0004-000000000001', '00000000-0000-0000-0002-000000000002', 'Bilan interne');
+
+-- Carnet : C1 Équipe, C2 Restreint (accès donné à Mia), C3 Privé, tous
+-- suivis par Malik ; C4 Privé suivi par Alex (ancien membre).
+insert into public.contact (id_contact, nom, lieu_rencontre, visibilite, referent, ajoute_par) values
+  ('00000000-0000-0000-0006-000000000001', 'Contact équipe',    'Salon', 'EQUIPE',    '00000000-0000-0000-0002-000000000003', '00000000-0000-0000-0002-000000000003'),
+  ('00000000-0000-0000-0006-000000000002', 'Contact restreint', 'Salon', 'RESTREINT', '00000000-0000-0000-0002-000000000003', '00000000-0000-0000-0002-000000000003'),
+  ('00000000-0000-0000-0006-000000000003', 'Contact privé',     'Salon', 'PRIVE',     '00000000-0000-0000-0002-000000000003', '00000000-0000-0000-0002-000000000003'),
+  ('00000000-0000-0000-0006-000000000004', 'Contact d''Alex',   'Salon', 'PRIVE',     '00000000-0000-0000-0002-000000000011', '00000000-0000-0000-0002-000000000011');
+
+insert into public.contact_organisation (id_lien, id_contact, organisation, principale) values
+  ('00000000-0000-0000-0008-000000000001', '00000000-0000-0000-0006-000000000001', 'Org équipe', true),
+  ('00000000-0000-0000-0008-000000000002', '00000000-0000-0000-0006-000000000002', 'Org restreinte', true),
+  ('00000000-0000-0000-0008-000000000003', '00000000-0000-0000-0006-000000000003', 'Org privée', true);
+
+insert into public.coordonnee_contact (id_coordonnee, id_contact, type, valeur, principal) values
+  ('00000000-0000-0000-0007-000000000001', '00000000-0000-0000-0006-000000000001', 'TELEPHONE', '0550101010', true),
+  ('00000000-0000-0000-0007-000000000002', '00000000-0000-0000-0006-000000000002', 'EMAIL', 'restreint@test.local', true),
+  ('00000000-0000-0000-0007-000000000003', '00000000-0000-0000-0006-000000000003', 'TELEPHONE', '0550303030', true),
+  ('00000000-0000-0000-0007-000000000004', '00000000-0000-0000-0006-000000000004', 'EMAIL', 'alex.contact@test.local', true);
+
+insert into public.acces_contact (id_contact, id_membre, accorde_par) values
+  ('00000000-0000-0000-0006-000000000002', '00000000-0000-0000-0002-000000000002', '00000000-0000-0000-0002-000000000003');
+
+-- Partenaires de E1 : une organisation, et le contact privé C3.
+insert into public.partenaire_evenement (id_lien, id_evenement, id_contact, organisation, role) values
+  ('00000000-0000-0000-0009-000000000001', '00000000-0000-0000-0004-000000000001', null, 'Sponsor SA', 'SPONSOR'),
+  ('00000000-0000-0000-0009-000000000002', '00000000-0000-0000-0004-000000000001', '00000000-0000-0000-0006-000000000003', null, 'PARTENAIRE');
+
+insert into public.inscription_evenement (id_inscription, id_evenement, id_personne, statut, origine) values
+  ('00000000-0000-0000-0010-000000000001', '00000000-0000-0000-0004-000000000001', '00000000-0000-0000-0002-000000000010', 'INSCRIT', 'FORMULAIRE');
+
+-- Fichiers : une image d'article de Mia, une de Hana, une photo de Mia.
+insert into storage.objects (bucket_id, name, owner_id) values
+  ('articles',   'test/mia.webp',  '00000000-0000-0000-0001-000000000002'),
+  ('articles',   'test/hana.webp', '00000000-0000-0000-0001-000000000004'),
+  ('evenements', 'test/mia.webp',  '00000000-0000-0000-0001-000000000002');
