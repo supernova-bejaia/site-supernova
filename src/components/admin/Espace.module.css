@@ -115,6 +115,28 @@
   --voile-fond: linear-gradient(90deg, rgba(245, 241, 238, 0.75) 20%, rgba(245, 241, 238, 0.1) 75%);
 }
 
+/* Téléphone et tablette : les mêmes fonds en 1200 px (8 à 20 Ko au lieu
+   de 66 à 89 Ko). Le fond est le plus grand élément de l'écran : son poids
+   retardait l'affichage en 3G. Mêmes sélecteurs que ci-dessus, placés
+   après eux. */
+@media (max-width: 1023px) {
+  .espace {
+    --image-fond: url("/marque/fond-orbite-1200.webp");
+  }
+
+  .espace:has(:global(.ecran-connexion)) {
+    --image-fond: url("/marque/fond-rubans-1200.webp");
+  }
+
+  .espace[data-theme="clair"] {
+    --image-fond: url("/marque/fond-orbite-clair-1200.webp");
+  }
+
+  .espace[data-theme="clair"]:has(:global(.ecran-connexion)) {
+    --image-fond: url("/marque/fond-rubans-clair-1200.webp");
+  }
+}
+
 /* Ordinateur : le menu à gauche, le contenu à droite. */
 @media (min-width: 1024px) {
   .espace {
@@ -129,33 +151,48 @@
 }
 
 /* Téléphone : la barre du bas est fixe ; le contenu et les barres
-   « Enregistrer » restent au-dessus d'elle. */
+   « Enregistrer » restent au-dessus d'elle. Ces réglages valent pour
+   toutes les pages qui ont le menu : le menu est là, ou il va arriver (ce
+   n'est pas une page de connexion : data-connexion est posé avant le
+   premier affichage par SCRIPT_PREFERENCES, lib/preferences-equipe.js ;
+   la classe ecran-connexion prend le relais lors d'une navigation). */
 @media (max-width: 1023px) {
-  .espace:has(:global(.barre-bas-equipe)) {
+  .espace:is(:has(:global(.barre-bas-equipe)), :not([data-connexion]):not(:has(:global(.ecran-connexion)))) {
     --bas-fixe: calc(68px + env(safe-area-inset-bottom));
   }
 
-  .espace:has(:global(.barre-bas-equipe)) .contenu {
+  .espace:is(:has(:global(.barre-bas-equipe)), :not([data-connexion]):not(:has(:global(.ecran-connexion)))) .contenu {
     padding-bottom: var(--bas-fixe);
   }
 
   /* Hauteur de la barre du haut, pour y caler le fond. */
-  .espace:has(:global(.barre-bas-equipe)) {
+  .espace:is(:has(:global(.barre-bas-equipe)), :not([data-connexion]):not(:has(:global(.ecran-connexion)))) {
     --haut-menu: 65px; /* 12 + logo 18 + 6 + étiquette 17 + 10 + trait 1 */
   }
 }
 
 @media (min-width: 900px) and (max-width: 1023px) {
-  .espace:has(:global(.barre-bas-equipe)) {
+  .espace:is(:has(:global(.barre-bas-equipe)), :not([data-connexion]):not(:has(:global(.ecran-connexion)))) {
     --haut-menu: 69px; /* logo un peu plus grand (22 px) */
   }
 }
 
 /* Ordinateur : le fond commence à droite du menu de 248 px. */
 @media (min-width: 1024px) {
-  .espace:has(:global(.barre-bas-equipe)) {
+  .espace:is(:has(:global(.barre-bas-equipe)), :not([data-connexion]):not(:has(:global(.ecran-connexion)))) {
     --gauche-menu: 248px;
   }
+}
+
+/* Le menu arrive avec la session, un instant après le contenu. Toutes les
+   pages en ont un, sauf la connexion (et le nouveau mot de passe, même
+   classe ecran-connexion) : en l'attendant, sa place est déjà réservée
+   (barre du haut sur téléphone, rail à gauche sur ordinateur), pour que
+   le contenu ne saute pas à son arrivée. Les tailles sont celles du fond,
+   ci-dessus. */
+.espace:not([data-connexion]):not(:has(:global(.ecran-connexion))):not(:has(:global(.barre-bas-equipe))) .contenu {
+  margin-top: var(--haut-menu, 0px);
+  margin-left: var(--gauche-menu, 0px);
 }
 
 /* ---------- « D'où viennent les données ? » ---------- */

@@ -27,7 +27,15 @@ export default function Visuel({ image, sizes, texte, priority = false, classNam
 
   return (
     <div className={`${styles.cadre} ${className}`}>
-      <Image src={image.src} alt={image.alt} fill sizes={sizes} priority={priority} />
+      {/* priority : image principale de l'écran, chargée avant les autres. */}
+      <Image
+        src={image.src}
+        alt={image.alt}
+        fill
+        sizes={sizes}
+        priority={priority}
+        fetchPriority={priority ? "high" : undefined}
+      />
     </div>
   );
 }

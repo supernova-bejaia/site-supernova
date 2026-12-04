@@ -128,7 +128,8 @@
   top: 0.42em;
   width: 18px;
   height: 12px;
-  background: url("/marque/comete.png") no-repeat center / contain;
+  /* Comète réduite à la taille de la puce (2 Ko au lieu de 141 Ko). */
+  background: url("/marque/comete-puce.webp") no-repeat center / contain;
 }
 
 .precision {

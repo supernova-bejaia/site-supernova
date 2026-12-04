@@ -4,7 +4,7 @@ import LectureArticle from "@/components/articles/LectureArticle";
 import DonneesStructurees from "@/components/layout/DonneesStructurees";
 import { donneesArticle } from "@/lib/donnees-structurees";
 import { adresseCouverture } from "@/lib/articles";
-import { getArticlePublie } from "@/services/articles";
+import { getArticlePublie, getArticlesPublies } from "@/services/articles";
 import styles from "@/components/articles/Articles.module.css";
 
 // Page de lecture d'un article : /articles/<slug>.
@@ -13,8 +13,18 @@ import styles from "@/components/articles/Articles.module.css";
 // pour un brouillon ou une adresse inconnue, et la page affiche alors
 // « Article introuvable » (sans être indexée par les moteurs de recherche).
 //
-// Le slug n'est connu qu'au moment de la visite : la lecture de l'article
-// se fait donc derrière <Suspense>, comme le demande Next.js.
+// Les articles publiés sont préparés à la construction du site (page
+// complète dès la première visite). Un article publié plus tard est lu à
+// sa première visite, derrière <Suspense>, puis gardé en mémoire.
+
+// Next.js exige au moins une adresse : sans article, une adresse fictive
+// (la page « introuvable »).
+export async function generateStaticParams() {
+  const articles = await getArticlesPublies();
+  return articles.length > 0
+    ? articles.map((article) => ({ slug: article.slug }))
+    : [{ slug: "aucun-article" }];
+}
 
 // Titre et description pour l'onglet, les moteurs de recherche et les
 // aperçus de partage.
@@ -46,7 +56,7 @@ export default function PageArticle({ params }) {
   return (
     <Suspense
       fallback={
-        <div className="conteneur">
+        <div className={`conteneur ${styles.attente}`}>
           <p className={`${styles.colonne} ${styles.entete}`}>Chargement de l&apos;article…</p>
         </div>
       }

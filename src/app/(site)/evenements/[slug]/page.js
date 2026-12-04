@@ -8,7 +8,7 @@ import Visuel from "@/components/evenements/Visuel";
 import { dateLongue, horaire } from "@/lib/dates";
 import { donneesEvenement } from "@/lib/donnees-structurees";
 import { prixLisible } from "@/lib/evenements";
-import { getEvenementPublie } from "@/services/evenements";
+import { getEvenementPublie, getEvenementsPublies } from "@/services/evenements";
 import lecture from "@/components/articles/Articles.module.css";
 import styles from "./page.module.css";
 
@@ -23,6 +23,18 @@ import styles from "./page.module.css";
 //                description, intervenants, puis le formulaire ;
 //   ordinateur : le contenu à gauche ; à droite, la carte d'infos et
 //                l'inscription, toujours visibles.
+
+// Les événements publiés sont préparés à la construction du site : la page
+// arrive complète, sans « Chargement… » remplacé ensuite par le contenu (ce
+// remplacement faisait sauter la mise en page). Un événement publié plus
+// tard est préparé à sa première visite. Next.js exige au moins une adresse :
+// sans événement, une adresse fictive (la page « introuvable »).
+export async function generateStaticParams() {
+  const evenements = await getEvenementsPublies();
+  return evenements.length > 0
+    ? evenements.map((evenement) => ({ slug: evenement.slug }))
+    : [{ slug: "aucun-evenement" }];
+}
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
@@ -53,7 +65,7 @@ export default function PageEvenement({ params }) {
   return (
     <Suspense
       fallback={
-        <div className="conteneur">
+        <div className={`conteneur ${styles.attente}`}>
           <p className={`${lecture.colonne} ${lecture.entete}`}>Chargement de l&apos;événement…</p>
         </div>
       }

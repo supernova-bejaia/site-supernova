@@ -44,6 +44,7 @@ export default function LectureArticle({ article, avant = null }) {
               height={0}
               sizes="(min-width: 1060px) 980px, 100vw"
               priority
+              fetchPriority="high"
             />
           </figure>
         </div>

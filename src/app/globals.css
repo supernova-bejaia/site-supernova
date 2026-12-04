@@ -19,6 +19,10 @@
 
   /* ---------- Profondeur ---------- */
   --fond: #0d0b0b; /* Noir fond */
+  /* Texture rouge officielle : 800 px de large sur téléphone (56 Ko),
+     1200 px sur grand écran. Même découpage que l'image d'ouverture de
+     l'accueil ((site)/page.js). */
+  --texture-rouge: url("/marque/fond-texture-rouge-800.webp");
   --fond-profond: #141010; /* sections en alternance */
 
   /* ---------- Polices : Sora (titres, annotations), Inter (texte) ---------- */
@@ -46,6 +50,12 @@
   --courbe: cubic-bezier(0.2, 0.7, 0.1, 1);
 
   color-scheme: dark;
+}
+
+@media (min-width: 900px) {
+  :root {
+    --texture-rouge: url("/marque/fond-texture-rouge.webp");
+  }
 }
 
 @media (min-width: 900px) {

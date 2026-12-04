@@ -204,3 +204,9 @@
     display: none;
   }
 }
+
+/* Attente (événement pas encore préparé) : occupe l'écran, pour que le
+   pied de page ne remonte pas puis redescende à l'arrivée du contenu. */
+.attente {
+  min-height: 100vh;
+}

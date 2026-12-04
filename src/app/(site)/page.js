@@ -163,6 +163,21 @@ export default function PageAccueil() {
     <>
       {/* ---------- 01 — Ouverture ---------- */}
       <section className={styles.ouverture} aria-labelledby="titre-accueil">
+        {/* La texture est l'élément le plus grand de l'écran : une vraie
+            image, chargée en premier. Même découpage que --texture-rouge
+            (globals.css), pour ne jamais télécharger les deux tailles.
+            Pas de next/image : les deux fichiers sont déjà à la bonne
+            taille et compressés. */}
+        <picture className={styles.texture}>
+          <source media="(min-width: 900px)" srcSet="/marque/fond-texture-rouge.webp" />
+          <img
+            src="/marque/fond-texture-rouge-800.webp"
+            alt=""
+            width={800}
+            height={534}
+            fetchPriority="high"
+          />
+        </picture>
         <DecorAnime className={styles.decorOuverture}>
           <span className={styles.halo} />
           <Image

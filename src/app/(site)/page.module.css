@@ -88,16 +88,27 @@
   justify-content: flex-end;
 }
 
-/* Texture rouge officielle, très atténuée, et la comète en lumière. */
-.ouverture::before {
-  content: "";
+/* Texture rouge officielle, très atténuée, et la comète en lumière.
+   La texture est une vraie image (balise <picture> de page.js) et non un
+   fond CSS : le navigateur la trouve dès le début de la page. */
+.texture {
   position: absolute;
   inset: 0;
   z-index: -2;
-  background:
-    linear-gradient(180deg, rgba(13, 11, 11, 0.55) 0%, var(--fond) 92%),
-    url("/marque/fond-texture-rouge.webp") center / cover no-repeat;
   opacity: 0.55;
+}
+
+.texture img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.texture::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(13, 11, 11, 0.55) 0%, var(--fond) 92%);
 }
 
 /* Téléphone et tablette : la comète est AU-DESSUS du texte, jamais
@@ -462,7 +473,7 @@
   border-color: var(--trait-rouge);
   background:
     linear-gradient(120deg, rgba(13, 11, 11, 0.92) 30%, rgba(13, 11, 11, 0.6)),
-    url("/marque/fond-texture-rouge.webp") center / cover no-repeat;
+    var(--texture-rouge) center / cover no-repeat;
 }
 
 /* Photos d'un projet : la couverture en grand, puis les vignettes, trois
@@ -1017,7 +1028,7 @@
   text-align: center;
   background:
     radial-gradient(ellipse at center, rgba(13, 11, 11, 0.2), rgba(13, 11, 11, 0.85) 80%),
-    url("/marque/fond-texture-rouge.webp") center / cover no-repeat;
+    var(--texture-rouge) center / cover no-repeat;
   border-top: 1px solid var(--trait-rouge);
   /* ponytail: annule la marge haute du pied de page (Footer.module.css,
      72px) pour que l'appel final le touche ; à garder en phase. */
