@@ -2,7 +2,7 @@
 
 Ce document couvre le site public, l'espace équipe (`/admin`) et la base Supabase. Il donne ce qui a été vérifié, les problèmes trouvés avec leur gravité et ce qui a été corrigé.
 
-Toutes les vérifications de la base ont été faites **sur une base locale**, jamais sur le projet Supabase de production. La migration de correction (`supabase/migrations/20261204140000_audit_securite.sql`) **n'est pas appliquée en production** : voir « Mise en ligne » à la fin.
+Les vérifications de la base ont été faites **sur une base locale**. Les deux migrations de correction (`supabase/migrations/20261204140000_audit_securite.sql` et `20261205120000_ressources_direction.sql`) ont ensuite été essayées sur le projet de production dans une transaction annulée, puis **appliquées en production le 6 décembre 2026** : voir « Mise en ligne » à la fin.
 
 ## En bref
 
@@ -40,12 +40,12 @@ Chaque résultat attendu reprend la règle écrite dans le README ou dans `docs/
 | `05_carnet.test.sql` | contacts **Équipe, Restreint et Privé**, coordonnées, accès partagés, transferts | 178 |
 | `06_evenements.test.sql` | événements, photos, suivi, partenaires, inscriptions, **coordonnées des inscrits**, stockage `evenements` | 186 |
 | `07_formulaires_publics.test.sql` | formulaires publics : abus, envois en masse, données piégées | 52 |
-| `08_ressources.test.sql` | ressources utiles (arrivées sur `main` pendant l'audit) | 25 |
-| **Total** | | **845** |
+| `08_ressources.test.sql` | ressources utiles (arrivées sur `main` pendant l'audit) | 26 |
+| **Total** | | **846** |
 
 **Lancer les tests** : `npm run test:db` (sans Docker : base PostgreSQL en mémoire, PGlite, avec une imitation minimale de Supabase), ou `supabase start` puis `supabase test db` (avec Docker). Les mêmes fichiers servent aux deux.
 
-**Avant les corrections** : 11 échecs (`05` : 1, suppression d'un contact partenaire ; `06` : 4, partenaires modifiés à l'aveugle ; `07` : 4 sur les données piégées, et le 6e envoi d'une même adresse accepté, le reste du fichier ne pouvant pas tourner sans compteur). **Après** : 820 réussis, 0 en échec ; 845 après la fusion de `main` (tests des ressources utiles ajoutés).
+**Avant les corrections** : 11 échecs (`05` : 1, suppression d'un contact partenaire ; `06` : 4, partenaires modifiés à l'aveugle ; `07` : 4 sur les données piégées, et le 6e envoi d'une même adresse accepté, le reste du fichier ne pouvant pas tourner sans compteur). **Après** : 820 réussis, 0 en échec ; 846 après la fusion de `main` (tests des ressources utiles ajoutés).
 
 Points d'attention demandés, vérifiés par les tests :
 
@@ -118,12 +118,15 @@ Points d'attention demandés, vérifiés par les tests :
 
 ## 4. Mise en ligne
 
-1. Vérifier dans Supabase (Database → Migrations) que la dernière migration appliquée est `20261204073918_direction_modifier_fiche`. La migration remplace trois fonctions d'inscription par leur version du dépôt : une modification faite directement dans Supabase serait écrasée.
-2. **Appliquer la migration avant le code** (règle du README) : `supabase/migrations/20261204140000_audit_securite.sql`, depuis la CLI Supabase (`supabase db push`) ou l'éditeur SQL du tableau de bord. Le code reste compatible si la migration n'est pas encore appliquée (le message « trop de demandes » n'apparaît simplement jamais).
-   Puis `supabase/migrations/20261205120000_ressources_direction.sql` : les ressources utiles ne sont plus modifiables que par la direction. Sans elle, le site cache déjà les formulaires aux Head of, mais la base les laisse encore écrire. Annulation : `supabase/annulations/20261205120000_ressources_direction_annuler.sql`.
-3. Fusionner la pull request.
+Faite le 6 décembre 2026, dans cet ordre :
+
+1. **Vérifications préalables** : la dernière migration appliquée était bien `20261204073918_direction_modifier_fiche`, et les trois fonctions d'inscription en ligne étaient identiques à celles du dépôt. Rien de ce qui était en ligne n'a donc été écrasé.
+2. **Essai sur le projet de production**, dans une transaction annulée à la fin : 6e envoi d'une même adresse refusé, caractères de contrôle refusés, caractères invisibles retirés, compteur et fonctions internes fermés au site, droits des deux formulaires inchangés. L'essai n'a rien laissé.
+3. **Application** de `20261204140000_audit_securite`, puis de `20261205120000_ressources_direction` (les ressources utiles ne sont plus modifiables que par la direction), enregistrées sous ces numéros dans l'historique de Supabase. Les fonctions en ligne sont identiques, à l'octet près, à celles du dépôt, et les conseils de sécurité de Supabase n'ont relevé aucun problème lié à ces migrations.
+
+La pull request avait été fusionnée avant : comme prévu, le code fonctionne avec ou sans la migration.
 
 ### Revenir en arrière
 
 - **Le site** : sur Vercel, Deployments, déploiement précédent, « Instant Rollback ». L'ancien site fonctionne avec la migration appliquée (mêmes fonctions, mêmes paramètres) : inutile d'annuler la base. Seule différence : au-delà de 5 envois par heure pour une adresse, l'ancien site affiche un message d'erreur général au lieu de « réessayez plus tard ».
-- **La base**, si la migration elle-même pose problème : coller `supabase/annulations/20261204140000_audit_securite_annuler.sql` dans l'éditeur SQL de Supabase. Il remet les fonctions, les droits, les règles et les déclencheurs exactement comme avant, et retire la migration de l'historique. Aucune donnée n'est perdue. `node scripts/tests-base/annulation.mjs` le vérifie (migration, puis annulation, puis comparaison avec l'état d'avant).
+- **La base**, si la migration elle-même pose problème : coller `supabase/annulations/20261204140000_audit_securite_annuler.sql` dans l'éditeur SQL de Supabase. Il remet les fonctions, les droits, les règles et les déclencheurs exactement comme avant, et retire la migration de l'historique. Aucune donnée n'est perdue. `node scripts/tests-base/annulation.mjs` le vérifie (migration, puis annulation, puis comparaison avec l'état d'avant). Pour les ressources utiles : `supabase/annulations/20261205120000_ressources_direction_annuler.sql` (les Head of retrouvent le droit de les modifier).
