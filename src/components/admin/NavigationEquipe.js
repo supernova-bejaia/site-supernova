@@ -42,6 +42,8 @@ const MON_COMPTE = { href: "/admin/mon-compte", libelle: "Mon compte", icone: "c
 // autres sont dans « Plus ».
 const DANS_LA_BARRE = ["/admin", "/admin/evenements", "/admin/contacts"];
 
+const PAGES_SANS_MENU = ["/admin/connexion", "/admin/reset-password", "/admin/invitation"];
+
 const AJOUTS = [
   { href: "/admin/contacts/nouveau", libelle: "Un contact", aide: "Moins d'une minute, pensé pour le téléphone" },
   { href: "/admin/evenements/nouveau", libelle: "Un événement", aide: "En brouillon : invisible tant qu'il n'est pas publié" },
@@ -69,9 +71,9 @@ export default function NavigationEquipe({ profil }) {
     return () => document.removeEventListener("pointerdown", fermerAilleurs);
   }, [chemin]);
 
-  // Les pages de connexion et de nouveau mot de passe n'ont pas de
-  // navigation : on n'est pas encore entré.
-  if (chemin === "/admin/connexion" || chemin === "/admin/reset-password") return null;
+  // Les pages de connexion, de nouveau mot de passe et d'invitation n'ont pas
+  // de navigation : on n'est pas encore entré.
+  if (PAGES_SANS_MENU.includes(chemin)) return null;
 
   const pages = PAGES.filter((page) => !page.niveauMin || (profil?.niveau ?? 0) >= page.niveauMin);
   const autres = [...pages.filter((page) => !DANS_LA_BARRE.includes(page.href)), MON_COMPTE];

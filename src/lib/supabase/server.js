@@ -5,7 +5,7 @@ import { createClient } from "@supabase/supabase-js";
 //
 // Il utilise la clé « publishable » : elle ne donne que les droits d'un
 // visiteur anonyme, limités par la RLS de la base. La clé secrète
-// (service_role) n'est utilisée nulle part dans ce projet.
+// (service_role) n'est lue que par lib/supabase/administration.js.
 //
 // Ce client n'a pas de session : il sert au site public. L'espace équipe
 // /admin utilise lib/supabase/session.js, qui agit avec les droits du

@@ -11,8 +11,8 @@ select is(
   (select string_agg(c.relname, ' ' order by c.relname)
    from pg_class c join pg_namespace n on n.oid = c.relnamespace
    where n.nspname = 'public' and c.relkind in ('r', 'p')),
-  'acces_admin acces_contact adhesion article centre_interet contact contact_organisation '
-  'coordonnee_contact departement evenement fonction inscription_evenement interet_adhesion '
+  'acces_admin acces_contact acces_retire adhesion article centre_interet contact contact_organisation '
+  'coordonnee_contact departement evenement fonction inscription_evenement interet_adhesion invitation '
   'occupation partenaire_evenement personne photo_evenement ressource saison suivi_evenement',
   'Tables connues (toute nouvelle table a ses tests)'
 );

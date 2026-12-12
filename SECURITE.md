@@ -41,7 +41,8 @@ Chaque résultat attendu reprend la règle écrite dans le README ou dans `docs/
 | `06_evenements.test.sql` | événements, photos, suivi, partenaires, inscriptions, **coordonnées des inscrits**, stockage `evenements` | 186 |
 | `07_formulaires_publics.test.sql` | formulaires publics : abus, envois en masse, données piégées | 52 |
 | `08_ressources.test.sql` | ressources utiles (arrivées sur `main` pendant l'audit) | 26 |
-| **Total** | | **846** |
+| `09_invitations.test.sql` | invitations, accès retirés et rendus (ajouté le 12 décembre 2026) | 86 |
+| **Total** | | **932** |
 
 **Lancer les tests** : `npm run test:db` (sans Docker : base PostgreSQL en mémoire, PGlite, avec une imitation minimale de Supabase), ou `supabase start` puis `supabase test db` (avec Docker). Les mêmes fichiers servent aux deux.
 
@@ -107,16 +108,31 @@ Points d'attention demandés, vérifiés par les tests :
 | Point | Résultat |
 |---|---|
 | Actions serveur (`src/actions/*.js`) | Chaque action vérifie la session et le niveau avant tout (`verifierAccesAdmin`, `mon_niveau`), puis la base revérifie par la RLS. Les deux formulaires publics n'en ont pas besoin. |
-| Pages `/admin` | Chaque page vérifie l'accès côté serveur, directement ou par `CadreEvenement` (pages d'un événement). Seules la connexion et le nouveau mot de passe (session de récupération) sont ouvertes, par nature. `src/proxy.js` ne fait que rafraîchir la session : il n'est pas la barrière. |
+| Pages `/admin` | Chaque page vérifie l'accès côté serveur, directement ou par `CadreEvenement` (pages d'un événement). Seules la connexion, le nouveau mot de passe (session de récupération) et l'invitation (lien reçu par email) sont ouvertes, par nature. `src/proxy.js` ne fait que rafraîchir la session : il n'est pas la barrière. |
 | Markdown des articles | `react-markdown` sans `rehype-raw`, avec `skipHtml` : le HTML écrit dans un article n'est jamais interprété. Les images dans le texte sont retirées ; les liens `javascript:` sont neutralisés par la bibliothèque. Les données structurées (JSON-LD) échappent `<`. |
 | Images envoyées | Type vérifié par les premiers octets du fichier (pas par l'extension), taille limitée, nom de fichier choisi par le serveur. |
-| Secrets | Aucun dans le dépôt ni dans son historique : `.env*` est ignoré (sauf `.env.example`, vide), aucune clé `service_role` ou `sb_secret_` n'est utilisée par le site ni n'apparaît dans l'historique. Seules l'adresse du projet et la clé publique (`publishable`) sont utilisées, et elles sont publiques par nature. |
+| Secrets | Aucun dans le dépôt ni dans son historique : `.env*` est ignoré (sauf `.env.example`, vide), aucune clé `service_role` ou `sb_secret_` n'apparaît dans l'historique. L'adresse du projet et la clé publique (`publishable`) sont publiques par nature. Depuis le 12 décembre 2026, le serveur utilise aussi la clé secrète, pour les invitations : voir la section 4. |
 | Cookies de session | `httpOnly`, `secure` en ligne, `sameSite=lax` (`src/lib/supabase/options-cookies.js`). |
 | Redirections | L'adresse de retour après connexion n'accepte qu'un chemin interne (`/admin…`), jamais `//autre-site` ni une adresse complète (`src/lib/adresse-retour.js`). |
 | En-têtes | `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, HSTS (`max-age=63072000; includeSubDomains; preload`, envoyé par Vercel), `X-Powered-By` retiré. |
 | Fonctions `SECURITY DEFINER` | Toutes fixent `search_path`, toutes vérifient le niveau de l'appelant ; les fonctions internes et les déclencheurs sont fermés au site (test dans `01`). |
 
-## 4. Mise en ligne
+## 4. La clé secrète (`SUPABASE_SERVICE_ROLE_KEY`)
+
+Ajoutée le 12 décembre 2026 avec les invitations (rubrique Équipe). Créer un compte, envoyer une invitation ou bloquer un compte n'est possible qu'avec cette clé. Elle **ignore toutes les règles de la base** : qui l'a peut tout lire et tout effacer.
+
+| Précaution | Comment |
+|---|---|
+| Jamais dans le navigateur | Lue dans un seul fichier, `src/lib/supabase/administration.js`, protégé par le paquet `server-only` : l'importer dans un composant du navigateur fait échouer la construction du site. Le nom n'a pas le préfixe `NEXT_PUBLIC_`. |
+| Après vérification du niveau | `creerClientAdministration(niveau)` refuse tout niveau inférieur à la direction, et les actions (`src/actions/invitations.js`) lisent ce niveau dans la base juste avant. |
+| Comptes seulement | Elle ne sert qu'à Supabase Auth (créer, inviter, bloquer, débloquer). Les fiches, adhésions et accès passent par la session de la personne connectée et par des fonctions qui revérifient le niveau (`inviter_membre`, `retirer_acces`…). |
+| Jamais dans le dépôt | `.env.example` ne contient que son nom, en commentaire. La vraie valeur n'est que dans les réglages Vercel, pour l'environnement *Production*. |
+
+**En cas de doute** (clé copiée dans un message, une capture, un fichier partagé) : Supabase > Project Settings > API Keys, créer une nouvelle clé secrète, la mettre dans Vercel, redéployer, puis supprimer l'ancienne. Préférer une clé `sb_secret_…` à l'ancienne clé `service_role` : elle se remplace sans toucher au reste.
+
+**Ce que les tests vérifient** (`09_invitations.test.sql`) : seule la direction invite, voit les invitations, retire ou rend un accès ; personne ne retire le sien ni celui du compte propriétaire ; une invitation n'écrase aucune fiche et ne crée aucun doublon ; les tables `invitation` et `acces_retire` sont fermées à tous.
+
+## 5. Mise en ligne de l'audit
 
 Faite le 6 décembre 2026, dans cet ordre :
 

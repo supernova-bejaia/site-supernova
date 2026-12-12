@@ -8,7 +8,7 @@ import { OPTIONS_COOKIES_SESSION } from "./options-cookies";
 // Il utilise la même clé publique que le site, mais agit avec les droits du
 // compte connecté : la base n'accorde la lecture des inscriptions qu'aux
 // comptes autorisés (voir la migration acces_admin). La clé secrète
-// (service_role) n'est utilisée nulle part.
+// (service_role) n'est lue que par lib/supabase/administration.js.
 //
 // Le client du site public, sans session, reste lib/supabase/server.js.
 export async function creerClientSession() {

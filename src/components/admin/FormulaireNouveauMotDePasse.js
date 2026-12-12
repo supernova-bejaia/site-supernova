@@ -11,11 +11,25 @@ import styles from "./Admin.module.css";
 
 // Pas d'import depuis lib/acces-admin.js : il ne tourne que sur le serveur.
 const PAGE_CONNEXION = "/admin/connexion";
+const PAGE_EQUIPE = "/admin";
 
-const MESSAGE_LIEN_INVALIDE =
-  "Ce lien de réinitialisation est invalide. Demandez un nouvel email de réinitialisation.";
-const MESSAGE_LIEN_EXPIRE =
-  "Ce lien a expiré ou a déjà été utilisé. Demandez un nouvel email de réinitialisation.";
+// Ce qui change entre un mot de passe oublié et une première invitation.
+const MOT_DE_PASSE_OUBLIE = {
+  type: "recovery",
+  lienInvalide: "Ce lien de réinitialisation est invalide. Demandez un nouvel email de réinitialisation.",
+  lienPerime: "Ce lien a expiré ou a déjà été utilisé. Demandez un nouvel email de réinitialisation.",
+  champ: "Nouveau mot de passe",
+  bouton: "Enregistrer le mot de passe",
+};
+const INVITATION = {
+  type: "invite",
+  lienInvalide:
+    "Ce lien d'invitation est incomplet. Rouvrez l'email et touchez le bouton, ou demandez au Président ou au Chief Supervisor de vous renvoyer l'invitation.",
+  lienPerime:
+    "Ce lien a expiré ou a déjà été utilisé. Si vous avez déjà choisi votre mot de passe, connectez-vous. Sinon, demandez au Président ou au Chief Supervisor de vous renvoyer l'invitation.",
+  champ: "Mot de passe (8 caractères au moins)",
+  bouton: "Entrer dans l'espace équipe",
+};
 const MESSAGE_PANNE = "Impossible pour le moment. Réessayez dans un instant.";
 
 // Formulaire de nouveau mot de passe, ouvert depuis l'email « Reset Password ».
@@ -27,10 +41,14 @@ const MESSAGE_PANNE = "Impossible pour le moment. Réessayez dans un instant.";
 //   1. au chargement, le lien est vérifié sur le serveur ;
 //   2. s'il est valide, la personne choisit son nouveau mot de passe ;
 //   3. une fois enregistré, retour à la page de connexion.
-export default function FormulaireNouveauMotDePasse() {
+//
+// « invitation » : même parcours pour un nouveau membre (type=invite), qui
+// choisit son premier mot de passe puis entre directement dans l'espace.
+export default function FormulaireNouveauMotDePasse({ invitation = false }) {
+  const textes = invitation ? INVITATION : MOT_DE_PASSE_OUBLIE;
   const parametres = useSearchParams();
   const tokenHash = parametres.get("token_hash");
-  const lienPersonnalise = Boolean(tokenHash) && parametres.get("type") === "recovery";
+  const lienPersonnalise = Boolean(tokenHash) && parametres.get("type") === textes.type;
 
   // « verification » : en cours, « pret » : lien valide, sinon le message d'erreur.
   const [lien, setLien] = useState("verification");
@@ -46,8 +64,9 @@ export default function FormulaireNouveauMotDePasse() {
 
     async function verifier() {
       if (lienPersonnalise) {
-        const resultat = await verifierLienRecuperation(tokenHash);
-        return resultat.ok ? "pret" : resultat.message;
+        const resultat = await verifierLienRecuperation(tokenHash, textes.type);
+        if (resultat.ok) return "pret";
+        return invitation ? textes.lienPerime : resultat.message;
       }
 
       // Lien par défaut : la session est après le « # », que seul le
@@ -58,31 +77,32 @@ export default function FormulaireNouveauMotDePasse() {
         window.history.replaceState(null, "", window.location.pathname + window.location.search);
       }
 
-      if (fragment.get("error") || fragment.get("error_code")) return MESSAGE_LIEN_EXPIRE;
+      if (fragment.get("error") || fragment.get("error_code")) return textes.lienPerime;
 
       const jetonAcces = fragment.get("access_token");
       const jetonRenouvellement = fragment.get("refresh_token");
-      if (!jetonAcces || !jetonRenouvellement || fragment.get("type") !== "recovery") {
-        return MESSAGE_LIEN_INVALIDE;
+      if (!jetonAcces || !jetonRenouvellement || fragment.get("type") !== textes.type) {
+        return textes.lienInvalide;
       }
 
       const resultat = await ouvrirSessionRecuperation(jetonAcces, jetonRenouvellement);
-      return resultat.ok ? "pret" : resultat.message;
+      if (resultat.ok) return "pret";
+      return invitation ? textes.lienPerime : resultat.message;
     }
 
     verifier().then(setLien, () => setLien(MESSAGE_PANNE));
-  }, [lienPersonnalise, tokenHash]);
+  }, [lienPersonnalise, tokenHash, invitation, textes]);
 
-  // Mot de passe changé : retour à la connexion, par un vrai rechargement.
+  // Mot de passe changé : retour à la connexion (ou, pour un nouveau membre,
+  // entrée dans l'espace équipe), par un vrai rechargement.
   useEffect(() => {
     if (!termine) return;
     const minuteur = setTimeout(
-      // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- rechargement complet voulu
-      () => window.location.assign(PAGE_CONNEXION),
-      2500
+      () => window.location.assign(invitation ? PAGE_EQUIPE : PAGE_CONNEXION),
+      invitation ? 0 : 2500
     );
     return () => clearTimeout(minuteur);
-  }, [termine]);
+  }, [termine, invitation]);
 
   if (lien === "verification") {
     return <p className={styles.aide}>Vérification du lien…</p>;
@@ -95,9 +115,17 @@ export default function FormulaireNouveauMotDePasse() {
           {etat?.lienPerime ? etat.message : lien}
         </p>
         <a href={PAGE_CONNEXION} className={`bouton ${styles.boutonPlein}`}>
-          Retour à la connexion
+          {invitation ? "Se connecter" : "Retour à la connexion"}
         </a>
       </>
+    );
+  }
+
+  if (termine && invitation) {
+    return (
+      <p className={styles.aide} role="status">
+        C&apos;est fait. Ouverture de l&apos;espace équipe… <a href={PAGE_EQUIPE}>Entrer</a>
+      </p>
     );
   }
 
@@ -112,8 +140,16 @@ export default function FormulaireNouveauMotDePasse() {
 
   return (
     <form action={envoyer} className={styles.formulaireConnexion}>
+      {invitation && (
+        <>
+          <input type="hidden" name="invitation" value="oui" />
+          <p className={styles.aide}>
+            Choisissez votre mot de passe. Avec votre email, il vous servira à vous connecter les prochaines fois.
+          </p>
+        </>
+      )}
       <div className={styles.champ}>
-        <label htmlFor="mot_de_passe">Nouveau mot de passe</label>
+        <label htmlFor="mot_de_passe">{textes.champ}</label>
         <input
           id="mot_de_passe"
           name="mot_de_passe"
@@ -141,7 +177,7 @@ export default function FormulaireNouveauMotDePasse() {
       </p>
 
       <button type="submit" className={`bouton ${styles.boutonPlein}`} disabled={enCours}>
-        {enCours ? "Enregistrement…" : "Enregistrer le mot de passe"}
+        {enCours ? "Enregistrement…" : textes.bouton}
       </button>
     </form>
   );
