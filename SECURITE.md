@@ -42,7 +42,8 @@ Chaque résultat attendu reprend la règle écrite dans le README ou dans `docs/
 | `07_formulaires_publics.test.sql` | formulaires publics : abus, envois en masse, données piégées | 52 |
 | `08_ressources.test.sql` | ressources utiles (arrivées sur `main` pendant l'audit) | 26 |
 | `09_invitations.test.sql` | invitations, accès retirés et rendus (ajouté le 12 décembre 2026) | 86 |
-| **Total** | | **932** |
+| `10_sorties.test.sql` | sorties de l'équipe : idées, fiches, bilans, qui organise (ajouté le 12 décembre 2026) | 129 |
+| **Total** | | **1061** |
 
 **Lancer les tests** : `npm run test:db` (sans Docker : base PostgreSQL en mémoire, PGlite, avec une imitation minimale de Supabase), ou `supabase start` puis `supabase test db` (avec Docker). Les mêmes fichiers servent aux deux.
 

@@ -371,6 +371,46 @@ Décisions :
 - Une seule adhésion par personne et par saison : celle d'un membre de l'Orbite devient `NOYAU`. Un membre du Noyau qui a déjà un département le garde.
 - Les droits tombent dès que la ligne d'`acces_admin` disparaît (`mon_niveau()` vaut 0) ; le blocage du compte dans Supabase Auth vient en plus.
 
+## Sorties de l'équipe (migration du 12 décembre 2026)
+
+Migration `20261212180000_sorties.sql`. La vie d'équipe, rubrique Sorties ; mode d'emploi dans [sorties.md](sorties.md). Aucun lien avec `evenement`, aucun accès pour les visiteurs.
+
+```
+SORTIE         id_sortie, statut, titre, description, cout_estime,
+               -- Avant
+               date_sortie [nullable], heure_rdv, heure_fin, lieu, reservation,
+               cout_personne, compris, trajet_aller, trajet_retour, plan_b,
+               #id_referent [nullable],
+               -- Après
+               presents, cout_reel, a_marche, a_coince, a_refaire,
+               a_refaire_precision, lien_photos,
+               #cree_par [nullable], #refaite_de [nullable], archivee_le [nullable]
+               -- statut : IDEE, PREVUE, FAITE, ANNULEE
+               -- a_refaire : OUI, NON, OUI_MAIS
+```
+
+| Action | Qui |
+|---|---|
+| Lire | tout le Noyau ayant un accès |
+| Proposer une idée, modifier ou supprimer la sienne | tout le Noyau ayant un accès |
+| Créer et modifier une fiche, planifier, archiver, remplir le bilan | `gere_sorties()` : adhésion Noyau en cours dans le département « Membres », Head of Membres, direction |
+| Supprimer une fiche, ou l'idée d'un autre | direction |
+
+| Fonction | Rôle |
+|---|---|
+| `gere_sorties()` | Le compte connecté organise-t-il les sorties ? |
+| `refaire_sortie(sortie)` | Nouvelle fiche prévue, avec la partie « Avant » d'une sortie faite ou annulée. Sans date ni bilan ; le coût repris est le coût réel s'il est connu ; un référent parti n'est pas repris. |
+| `noms_sorties()` | Noms des auteurs et des référents, y compris ceux qui ont quitté le Noyau. |
+| `verifier_sortie()` (déclencheur) | Changements de statut permis, texte d'une idée réservé à son auteur, référent membre du Noyau, pas de « Faite » avant la date. |
+
+Décisions :
+
+- Une seule table de l'idée au bilan : planifier une idée, c'est changer son statut. Son auteur reste connu.
+- Une idée s'archive, une fiche s'annule ; l'effacement définitif est réservé à la direction.
+- Les droits suivent le **nom** du département « Membres ». S'il est renommé un jour, il faut adapter `gere_sorties()`.
+- « Bilan à faire » n'est pas enregistré : il se déduit de la date et des réponses vides.
+- L'heure de fin peut être plus petite que l'heure de rendez-vous : une sortie finit parfois après minuit.
+
 ## Décisions prises par rapport au MLD d'origine
 
 | Sujet | MLD d'origine | Décision |

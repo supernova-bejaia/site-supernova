@@ -1,0 +1,267 @@
+/* =====================================================================
+   Fiche de sortie imprimable : une page A4, fidèle au modèle papier.
+
+   Toutes les tailles sont en millimètres de la feuille, multipliées par
+   --mm. À l'écran, --mm rétrécit pour que la page entière tienne dans la
+   largeur du téléphone ; à l'impression, il vaut exactement 1 mm.
+   ===================================================================== */
+
+@page fiche-sortie {
+  size: A4 portrait;
+  margin: 0;
+}
+
+.feuille {
+  --mm: min(1mm, calc((100vw - 2 * var(--marge)) / 210));
+  --encre: #141010;
+  --filet: #cfc4c1;
+  --teinte: #f4efed;
+  --accent: #e10600;
+  page: fiche-sortie;
+  display: flex;
+  flex-direction: column;
+  width: calc(210 * var(--mm));
+  min-height: calc(296 * var(--mm));
+  margin: 0 auto;
+  overflow: hidden;
+  background: #fbf9f8;
+  color: var(--encre);
+  font-family: var(--police-texte), system-ui, sans-serif;
+  font-size: calc(3.5 * var(--mm));
+  line-height: 1.35;
+  box-shadow: 0 16px 48px -16px rgba(0, 0, 0, 0.6);
+  color-scheme: light;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+/* Ordinateur : le menu de gauche prend 248 px. */
+@media (min-width: 1024px) {
+  .feuille {
+    --mm: min(1mm, calc((100vw - 248px - 2 * var(--marge)) / 210));
+  }
+}
+
+/* ---------- Bandeau noir ---------- */
+
+.bandeau {
+  position: relative;
+  min-height: calc(56 * var(--mm));
+  padding: calc(11 * var(--mm)) calc(15 * var(--mm)) calc(7 * var(--mm));
+  overflow: hidden;
+  background:
+    radial-gradient(60% 90% at 100% 0%, rgba(190, 10, 4, 0.75), transparent 72%),
+    radial-gradient(34% 30% at 0% 100%, rgba(160, 8, 4, 0.55), transparent 75%),
+    #0d0b0b;
+  color: #ffffff;
+}
+
+.comete {
+  position: absolute;
+  top: calc(-2 * var(--mm));
+  right: calc(-2 * var(--mm));
+  width: calc(69 * var(--mm));
+  height: auto;
+  fill: rgba(150, 10, 8, 0.5);
+}
+
+.bandeau > *:not(.comete) {
+  position: relative;
+}
+
+.logo {
+  display: block;
+  width: calc(57 * var(--mm));
+  height: auto;
+}
+
+.surtitre {
+  margin-top: calc(4.6 * var(--mm));
+  color: var(--accent);
+  font-family: var(--police-titre), system-ui, sans-serif;
+  font-size: calc(2.65 * var(--mm));
+  font-weight: 700;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+}
+
+.titre {
+  margin-top: calc(1 * var(--mm));
+  font-family: var(--police-titre), system-ui, sans-serif;
+  font-size: calc(9 * var(--mm));
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.intro {
+  max-width: calc(120 * var(--mm));
+  margin-top: calc(1 * var(--mm));
+  color: rgba(255, 255, 255, 0.76);
+}
+
+/* ---------- Corps ---------- */
+
+.corps {
+  flex: 1;
+  padding: calc(6.4 * var(--mm)) calc(15 * var(--mm)) calc(6 * var(--mm));
+}
+
+.section {
+  margin-bottom: calc(2 * var(--mm));
+  color: var(--accent);
+  font-family: var(--police-titre), system-ui, sans-serif;
+  font-size: calc(3.3 * var(--mm));
+  font-weight: 700;
+  font-stretch: 100%;
+  letter-spacing: 0.17em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.tableau {
+  border-right: 1px solid var(--filet);
+  border-bottom: 1px solid var(--filet);
+}
+
+.ligne {
+  display: grid;
+  grid-template-columns: calc(48 * var(--mm)) minmax(0, 1fr);
+  min-height: calc(9.3 * var(--mm));
+  break-inside: avoid;
+}
+
+.ligne dt,
+.ligne dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: calc(1.6 * var(--mm)) calc(3.4 * var(--mm));
+  border-top: 1px solid var(--filet);
+}
+
+.ligne dt {
+  font-size: calc(3.3 * var(--mm));
+  font-weight: 500;
+}
+
+.ligne dd {
+  border-left: 1px solid var(--filet);
+  background: #ffffff;
+  overflow-wrap: anywhere;
+}
+
+/* Une étiquette sur deux est teintée, comme sur le modèle. */
+.tableau > :nth-child(odd) dt {
+  background: var(--teinte);
+}
+
+.double {
+  display: grid;
+  grid-template-columns: calc(83 * var(--mm)) minmax(0, 1fr);
+}
+
+.double > .ligne + .ligne {
+  border-left: 1px solid var(--filet);
+}
+
+.choix {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(1.2 * var(--mm));
+  margin-right: calc(5 * var(--mm));
+}
+
+.case {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(3.1 * var(--mm));
+  height: calc(3.1 * var(--mm));
+  border: 1px solid var(--encre);
+  font-size: calc(2.7 * var(--mm));
+  font-weight: 700;
+  line-height: 1;
+}
+
+.adresse {
+  font-size: calc(2.9 * var(--mm));
+}
+
+.rappel {
+  margin: calc(2.7 * var(--mm)) 0 calc(5 * var(--mm));
+  padding: calc(3 * var(--mm)) calc(3.6 * var(--mm));
+  background: #0d0b0b;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: calc(2.95 * var(--mm));
+  break-inside: avoid;
+}
+
+.rappel strong {
+  display: block;
+  margin-bottom: calc(0.6 * var(--mm));
+  color: #ffffff;
+  font-family: var(--police-titre), system-ui, sans-serif;
+  font-size: calc(3.2 * var(--mm));
+}
+
+.encadres {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: calc(3.8 * var(--mm));
+  margin: calc(2.7 * var(--mm)) 0;
+}
+
+.encadres > div {
+  min-height: calc(28 * var(--mm));
+  padding: calc(2.8 * var(--mm)) calc(3.4 * var(--mm));
+  border: 1px solid var(--filet);
+  background: #ffffff;
+  break-inside: avoid;
+}
+
+.encadres h3 {
+  margin-bottom: calc(1 * var(--mm));
+  font-family: var(--police-titre), system-ui, sans-serif;
+  font-size: calc(3.2 * var(--mm));
+  font-weight: 700;
+  font-stretch: 100%;
+  letter-spacing: 0;
+  line-height: 1.35;
+  text-transform: none;
+}
+
+.encadres p {
+  font-size: calc(3.2 * var(--mm));
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.pied {
+  padding: calc(2.6 * var(--mm)) calc(15 * var(--mm)) calc(5.5 * var(--mm));
+  border-top: 1px solid #e6dfdc;
+  color: #6b6261;
+  font-size: calc(2.5 * var(--mm));
+}
+
+/* ---------- Impression ---------- */
+
+.barre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 20px;
+}
+
+@media print {
+  .barre {
+    display: none;
+  }
+
+  .feuille {
+    --mm: 1mm;
+    box-shadow: none;
+  }
+}

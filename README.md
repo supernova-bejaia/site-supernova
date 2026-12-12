@@ -22,6 +22,13 @@ Il présente le collectif, publie ses articles et ses événements, et permet à
 | `/admin/equipe` | Les membres du Noyau ; pour la direction, les invitations en attente |
 | `/admin/equipe/inviter` | Inviter un membre (direction) |
 | `/admin/equipe/[id]` | Fiche d'un membre : fonctions, département, coordonnées et accès (direction) |
+| `/admin/sorties` | Sorties de l'équipe : à venir, boîte à idées, passées (interne, jamais public) |
+| `/admin/sorties/idee` | Proposer une idée de sortie |
+| `/admin/sorties/nouvelle` | Créer une fiche de sortie (équipe Membership et direction) |
+| `/admin/sorties/[id]` | Fiche d'une sortie : avant, après, actions ; ou modification de sa propre idée |
+| `/admin/sorties/[id]/modifier` | Planifier une idée, ou modifier l'organisation d'une sortie |
+| `/admin/sorties/[id]/bilan` | Remplir le bilan d'une sortie |
+| `/admin/sorties/[id]/imprimer` | Fiche au format du modèle papier, à imprimer ou enregistrer en PDF |
 | `/admin/articles` | Tous les articles, brouillons compris |
 | `/admin/articles/nouveau` | Écrire un article |
 | `/admin/articles/[id]` | Modifier, publier, dépublier ou supprimer un article |
@@ -222,4 +229,5 @@ Le code et la base doivent rester alignés : une migration s'applique à Supabas
 
 - [docs/modele-de-donnees.md](docs/modele-de-donnees.md) — tables, fonctions, sécurité, décisions.
 - [docs/invitations.md](docs/invitations.md) — inviter un membre du Noyau, retirer un accès, réglages à faire une fois.
+- [docs/sorties.md](docs/sorties.md) — organiser une sortie d'équipe : boîte à idées, fiche, bilan, impression.
 - [docs/evenements.md](docs/evenements.md) — gérer un événement depuis l'espace équipe : création, publication, photos, inscrits, bilan.

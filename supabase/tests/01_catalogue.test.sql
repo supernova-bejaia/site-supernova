@@ -13,7 +13,7 @@ select is(
    where n.nspname = 'public' and c.relkind in ('r', 'p')),
   'acces_admin acces_contact acces_retire adhesion article centre_interet contact contact_organisation '
   'coordonnee_contact departement evenement fonction inscription_evenement interet_adhesion invitation '
-  'occupation partenaire_evenement personne photo_evenement ressource saison suivi_evenement',
+  'occupation partenaire_evenement personne photo_evenement ressource saison sortie suivi_evenement',
   'Tables connues (toute nouvelle table a ses tests)'
 );
 
@@ -83,7 +83,7 @@ select is(
      and p.proname in ('trouver_ou_creer_personne', 'maj_updated_at', 'verifier_occupation',
                        'verifier_responsable_evenement', 'proteger_engagement_contact',
                        'reconduire_adhesions_orbite', 'texte_propre',
-                       'contact_supprime_garder_partenaires')
+                       'contact_supprime_garder_partenaires', 'verifier_sortie')
      and (has_function_privilege('authenticated', p.oid, 'EXECUTE')
           or has_function_privilege('anon', p.oid, 'EXECUTE'))),
   null,

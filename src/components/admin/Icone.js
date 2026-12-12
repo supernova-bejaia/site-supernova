@@ -23,6 +23,12 @@ const TRACES = {
       <circle cx="19" cy="6" r="1.5" />
     </>
   ),
+  lieu: (
+    <>
+      <path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z" />
+      <circle cx="12" cy="10" r="2.5" />
+    </>
+  ),
   articles: <path d="M5 3h10l4 4v14H5zM9 12h6M9 16h6" />,
   qr: <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2" />,
   annuaire: <path d="M4 4h16v16H4zM4 9h16M9 9v11" />,

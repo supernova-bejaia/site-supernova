@@ -31,6 +31,8 @@ const PAGES = [
   { href: "/admin/evenements", libelle: "Événements", icone: "evenements" },
   { href: "/admin/contacts", libelle: "Contacts", icone: "contacts" },
   { href: "/admin/equipe", libelle: "Équipe", icone: "equipe" },
+  // La vie de l'équipe : interne, sans lien avec les événements.
+  { href: "/admin/sorties", libelle: "Sorties", icone: "lieu" },
   { href: "/admin/articles", libelle: "Articles", icone: "articles" },
   { href: "/admin/qr-codes", libelle: "QR codes", icone: "qr" },
   // L'annuaire (Noyau et Orbite) : Head of et plus.
@@ -48,6 +50,7 @@ const AJOUTS = [
   { href: "/admin/contacts/nouveau", libelle: "Un contact", aide: "Moins d'une minute, pensé pour le téléphone" },
   { href: "/admin/evenements/nouveau", libelle: "Un événement", aide: "En brouillon : invisible tant qu'il n'est pas publié" },
   { href: "/admin/articles/nouveau", libelle: "Un article", aide: "Un brouillon, publié ensuite par un Head of" },
+  { href: "/admin/sorties/idee", libelle: "Une idée de sortie", aide: "Pour l'équipe : un titre suffit" },
 ];
 
 const estActuelle = (chemin, href) => (href === "/admin" ? chemin === "/admin" : chemin.startsWith(href));
