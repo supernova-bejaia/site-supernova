@@ -1,7 +1,13 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { verifierAccesAdmin } from "@/lib/acces-admin";
+import { dateEnLettres } from "@/lib/dates";
+import { NIVEAUX } from "@/lib/droits";
 import { listerDepartements, listerEquipe } from "@/services/equipe";
+import { listerInvitations } from "@/services/invitations";
 import Annuaire from "@/components/annuaire/Annuaire";
+import { RenvoyerInvitation } from "@/components/equipe/Acces";
+import equipe from "@/components/equipe/Equipe.module.css";
 import styles from "../admin.module.css";
 import Source from "@/components/admin/Source";
 
@@ -11,7 +17,8 @@ export const metadata = {
 
 // Rubrique Équipe : les membres du Noyau, leurs fonctions et leurs
 // départements. Tout membre la consulte (recherche, filtres, tri) ; la
-// direction y fait les nominations et les affectations, depuis la fiche de
+// direction y invite les nouveaux membres et y suit les invitations en
+// attente ; elle fait les nominations et les affectations depuis la fiche de
 // chaque membre.
 export default function PageEquipe() {
   return (
@@ -25,7 +32,8 @@ export default function PageEquipe() {
 
 async function Equipe() {
   // Contrôle d'accès avant toute lecture (redirige si refusé).
-  const { supabase } = await verifierAccesAdmin();
+  const { supabase, niveau } = await verifierAccesAdmin();
+  const direction = niveau >= NIVEAUX.DIRECTION;
 
   let membres;
   let departements;
@@ -43,7 +51,14 @@ async function Equipe() {
           <h1 className={styles.titre}>Équipe</h1>
           <Source manuel>fonctions et départements attribués par la direction</Source>
         </div>
+        {direction && (
+          <Link href="/admin/equipe/inviter" prefetch={false} className="bouton">
+            + Inviter un membre
+          </Link>
+        )}
       </header>
+
+      {direction && <InvitationsEnAttente supabase={supabase} />}
 
       {membres ? (
         <Annuaire
@@ -68,5 +83,41 @@ async function Equipe() {
         </p>
       )}
     </>
+  );
+}
+
+// Les invités qui ne sont pas encore entrés (direction). Rien ne s'affiche
+// s'il n'y en a pas.
+async function InvitationsEnAttente({ supabase }) {
+  let invitations = [];
+  try {
+    invitations = await listerInvitations(supabase);
+  } catch (erreur) {
+    console.error("Lecture des invitations impossible :", erreur.message);
+  }
+  if (invitations.length === 0) return null;
+
+  return (
+    <section className={equipe.invitations} aria-labelledby="titre-invitations">
+      <h2 id="titre-invitations" className={equipe.titreBloc}>
+        Invitations en attente ({invitations.length})
+      </h2>
+      <ul className={equipe.carte}>
+        {invitations.map((invitation) => (
+          <li key={invitation.id_personne} className={equipe.element}>
+            <span className={equipe.elementTexte}>
+              <strong>
+                {invitation.prenom} {invitation.nom}
+              </strong>
+              <span className={equipe.depuis}>
+                {invitation.email} · envoyée le {dateEnLettres(invitation.envoyee_le)}
+                {invitation.lien_ouvert && " · lien ouvert, mot de passe pas encore choisi"}
+              </span>
+            </span>
+            <RenvoyerInvitation idPersonne={invitation.id_personne} />
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

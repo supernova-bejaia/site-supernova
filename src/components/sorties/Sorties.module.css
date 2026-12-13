@@ -1,0 +1,288 @@
+/* =====================================================================
+   Espace équipe — sorties. Complète Articles.module.css (listes, champs,
+   messages) et Evenements.module.css (formulaires), dont il reprend
+   l'apparence. Pensé d'abord pour le téléphone.
+   ===================================================================== */
+
+/* ---------- Liste ---------- */
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-bottom: 32px;
+  scroll-margin-top: 80px;
+}
+
+.enteteSection {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--trait);
+}
+
+/* Le trait des titres de section, sur toute la largeur malgré le lien. */
+.enteteSection :global(.annotation-section) {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.enteteSection a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  color: var(--blanc);
+  font-size: 0.9rem;
+  text-decoration: underline;
+  text-decoration-color: var(--rouge);
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+
+.vide {
+  color: var(--texte-doux);
+}
+
+.texte {
+  color: var(--texte-doux);
+  font-size: 0.94rem;
+  line-height: 1.5;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+/* Une rangée d'actions, sous une carte : des liens et des formulaires d'un
+   seul bouton, de la même taille. La première est en rouge (.forte). */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--trait);
+}
+
+.actions a,
+.actions button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--verre-fort);
+  color: var(--blanc);
+  font-family: var(--police-titre), system-ui, sans-serif;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: filter var(--duree-courte) ease;
+}
+
+.actions a:hover,
+.actions button:hover {
+  filter: brightness(1.1);
+}
+
+/* En haut d'une fiche : sans le trait qui sépare d'une carte. */
+.actionsFiche {
+  margin: 0 0 20px;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.actions .forte {
+  background: var(--rouge-degrade);
+  color: #ffffff;
+}
+
+.actions .danger {
+  color: var(--erreur);
+}
+
+.archives summary {
+  min-height: 44px;
+  color: var(--texte-doux);
+  line-height: 44px;
+  cursor: pointer;
+}
+
+.archives ul {
+  margin-top: 8px;
+}
+
+/* ---------- Fiche ---------- */
+
+.fiche {
+  display: grid;
+  gap: 16px;
+}
+
+@media (min-width: 1100px) {
+  .fiche {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.carte {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid var(--bord-verre);
+  border-radius: 20px;
+  background: var(--surface);
+  -webkit-backdrop-filter: var(--flou-verre);
+  backdrop-filter: var(--flou-verre);
+  box-shadow: var(--ombre-verre);
+}
+
+.titreCarte {
+  color: var(--texte-discret);
+  font-family: var(--police-annotation), system-ui, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.details {
+  display: grid;
+}
+
+.details > div {
+  display: grid;
+  grid-template-columns: 8.5em minmax(0, 1fr);
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--trait);
+}
+
+.details > div:first-child {
+  border-top: 0;
+}
+
+.details dt {
+  color: var(--texte-doux);
+  font-size: 0.88rem;
+}
+
+.details dd {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.details a {
+  text-decoration: underline;
+  text-decoration-color: var(--rouge);
+  text-underline-offset: 3px;
+}
+
+.manque {
+  color: var(--texte-discret);
+}
+
+.rappel {
+  padding: 14px 16px;
+  border-radius: 14px;
+  border-left: 3px solid var(--rouge);
+  background: var(--verre-fort);
+  color: var(--blanc);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.rappel strong {
+  display: block;
+  font-family: var(--police-titre), system-ui, sans-serif;
+}
+
+/* ---------- Formulaires ---------- */
+
+/* Deux champs courts côte à côte, même sur téléphone. */
+.heures {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+}
+
+.choix {
+  min-width: 0;
+  border: 0;
+}
+
+.choix legend {
+  margin-bottom: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.choix > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.choix label {
+  position: relative;
+  flex: 1 1 88px;
+  max-width: 180px;
+  cursor: pointer;
+}
+
+/* Le vrai bouton radio couvre l'étiquette : invisible, mais utilisable au
+   doigt, au clavier et par les lecteurs d'écran. */
+.choix input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.choix span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 0 12px;
+  border: 1px solid var(--trait);
+  border-radius: 12px;
+  background: var(--surface-champ);
+  text-align: center;
+}
+
+.choix input:checked + span {
+  border-color: transparent;
+  background: var(--rouge-degrade);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.choix input:checked + span::before {
+  content: "✓";
+  margin-right: 8px;
+}
+
+.choix input:focus-visible + span {
+  outline: 2px solid var(--blanc);
+  outline-offset: 2px;
+}
+
+.refaire {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.precision {
+  display: none;
+}
+
+.refaire:has(input[value="OUI_MAIS"]:checked) .precision {
+  display: block;
+}

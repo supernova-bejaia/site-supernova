@@ -136,6 +136,20 @@
   color: var(--texte-discret);
 }
 
+/* ---------- Invitations en attente (direction) ---------- */
+
+.invitations {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 28px;
+}
+
+.invitations .elementTexte {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 /* ---------- Fiche ---------- */
 
 .fiche {

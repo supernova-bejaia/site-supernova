@@ -31,6 +31,8 @@ const PAGES = [
   { href: "/admin/evenements", libelle: "Événements", icone: "evenements" },
   { href: "/admin/contacts", libelle: "Contacts", icone: "contacts" },
   { href: "/admin/equipe", libelle: "Équipe", icone: "equipe" },
+  // La vie de l'équipe : interne, sans lien avec les événements.
+  { href: "/admin/sorties", libelle: "Sorties", icone: "lieu" },
   { href: "/admin/articles", libelle: "Articles", icone: "articles" },
   { href: "/admin/qr-codes", libelle: "QR codes", icone: "qr" },
   // L'annuaire (Noyau et Orbite) : Head of et plus.
@@ -42,10 +44,13 @@ const MON_COMPTE = { href: "/admin/mon-compte", libelle: "Mon compte", icone: "c
 // autres sont dans « Plus ».
 const DANS_LA_BARRE = ["/admin", "/admin/evenements", "/admin/contacts"];
 
+const PAGES_SANS_MENU = ["/admin/connexion", "/admin/reset-password", "/admin/invitation"];
+
 const AJOUTS = [
   { href: "/admin/contacts/nouveau", libelle: "Un contact", aide: "Moins d'une minute, pensé pour le téléphone" },
   { href: "/admin/evenements/nouveau", libelle: "Un événement", aide: "En brouillon : invisible tant qu'il n'est pas publié" },
   { href: "/admin/articles/nouveau", libelle: "Un article", aide: "Un brouillon, publié ensuite par un Head of" },
+  { href: "/admin/sorties/idee", libelle: "Une idée de sortie", aide: "Pour l'équipe : un titre suffit" },
 ];
 
 const estActuelle = (chemin, href) => (href === "/admin" ? chemin === "/admin" : chemin.startsWith(href));
@@ -69,9 +74,9 @@ export default function NavigationEquipe({ profil }) {
     return () => document.removeEventListener("pointerdown", fermerAilleurs);
   }, [chemin]);
 
-  // Les pages de connexion et de nouveau mot de passe n'ont pas de
-  // navigation : on n'est pas encore entré.
-  if (chemin === "/admin/connexion" || chemin === "/admin/reset-password") return null;
+  // Les pages de connexion, de nouveau mot de passe et d'invitation n'ont pas
+  // de navigation : on n'est pas encore entré.
+  if (PAGES_SANS_MENU.includes(chemin)) return null;
 
   const pages = PAGES.filter((page) => !page.niveauMin || (profil?.niveau ?? 0) >= page.niveauMin);
   const autres = [...pages.filter((page) => !DANS_LA_BARRE.includes(page.href)), MON_COMPTE];

@@ -76,3 +76,24 @@ export function droitsEvenement(evenement, niveau, estAuteur) {
     voirCoordonnees: niveau >= NIVEAUX.DIRECTION,
   };
 }
+
+// Ce que le compte connecté peut faire d'une idée ou d'une fiche de sortie.
+//   sortie    : la sortie (statut, archivee_le, cree_par)
+//   niveau    : niveau du compte connecté
+//   organise  : vrai pour l'équipe Membership et la direction (gere_sorties())
+//   moi       : fiche de la personne connectée
+// Mêmes règles que la migration « sorties ».
+export function droitsSortie(sortie, { niveau, organise, moi }) {
+  const idee = sortie.statut === "IDEE";
+  const estAuteur = Boolean(moi) && sortie.cree_par === moi;
+
+  return {
+    // Le texte d'une idée n'appartient qu'à son auteur.
+    modifierIdee: idee && estAuteur && !sortie.archivee_le,
+    planifier: idee && organise && !sortie.archivee_le,
+    archiver: idee && organise,
+    // Fiche : organisation, bilan, statut, nouvelle fiche à partir d'elle.
+    organiser: !idee && organise,
+    supprimer: niveau >= NIVEAUX.DIRECTION || (idee && estAuteur),
+  };
+}

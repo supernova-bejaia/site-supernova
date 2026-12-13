@@ -18,6 +18,17 @@ Il présente le collectif, publie ses articles et ses événements, et permet à
 | `/vos-donnees` | Informations collectées, usage, accès, suppression, contact |
 | `/admin` | Espace équipe, réservé aux comptes autorisés (voir plus bas) |
 | `/admin/connexion` | Connexion de l'équipe par email et mot de passe |
+| `/admin/invitation` | Page ouverte depuis l'email d'invitation : un nouveau membre choisit son mot de passe et entre |
+| `/admin/equipe` | Les membres du Noyau ; pour la direction, les invitations en attente |
+| `/admin/equipe/inviter` | Inviter un membre (direction) |
+| `/admin/equipe/[id]` | Fiche d'un membre : fonctions, département, coordonnées et accès (direction) |
+| `/admin/sorties` | Sorties de l'équipe : à venir, boîte à idées, passées (interne, jamais public) |
+| `/admin/sorties/idee` | Proposer une idée de sortie |
+| `/admin/sorties/nouvelle` | Créer une fiche de sortie (équipe Membership et direction) |
+| `/admin/sorties/[id]` | Fiche d'une sortie : avant, après, actions ; ou modification de sa propre idée |
+| `/admin/sorties/[id]/modifier` | Planifier une idée, ou modifier l'organisation d'une sortie |
+| `/admin/sorties/[id]/bilan` | Remplir le bilan d'une sortie |
+| `/admin/sorties/[id]/imprimer` | Fiche au format du modèle papier, à imprimer ou enregistrer en PDF |
 | `/admin/articles` | Tous les articles, brouillons compris |
 | `/admin/articles/nouveau` | Écrire un article |
 | `/admin/articles/[id]` | Modifier, publier, dépublier ou supprimer un article |
@@ -44,13 +55,13 @@ Le tableau de bord affiche, pour la saison en cours :
 
 Fonctionnement :
 
-- **Connexion** : par email et mot de passe, avec Supabase Auth. Le site ne propose aucune création de compte : les comptes sont créés par l'équipe dans Supabase.
+- **Connexion** : par email et mot de passe, avec Supabase Auth. Le site ne propose aucune création de compte au public : la direction invite chaque membre depuis la rubrique Équipe.
 - **Autorisation** : avoir un compte ne suffit pas. Les droits suivent les fonctions : la fonction `mon_niveau()` donne le niveau du compte (1 membre du Noyau, 2 Head of, 3 Président ou Chief Supervisor). Il faut au moins être membre du Noyau ; un compte connecté mais sans niveau est déconnecté.
 - **Ce que permet chaque niveau** : un membre écrit des brouillons et modifie les siens ; un Head of modifie, publie et archive tous les articles ; la direction supprime définitivement et seule voit les téléphones et emails des inscrits. Les boutons affichés suivent ces droits, et la base les vérifie elle-même.
 - **Contrôle côté serveur** : `src/proxy.js` rafraîchit la session sur les adresses `/admin`, et chaque page de l'espace vérifie la session et l'autorisation avant de lire la moindre donnée (`src/lib/acces-admin.js`). Les données sont filtrées par les règles RLS de la base, pas par l'interface.
 - **Session** : stockée dans des cookies `HttpOnly`, inaccessibles au JavaScript de la page.
 
-Donner l'accès à un membre se fait dans Supabase : créer son compte (*Authentication > Users*), l'ajouter à la table `acces_admin` en le reliant à sa fiche `personne` (`id_personne`), et lui donner une adhésion NOYAU pour la saison active. Les fonctions (Head of…) se donnent ensuite avec `nommer()`.
+Donner l'accès à un membre se fait depuis la rubrique Équipe, bouton « Inviter un membre » (direction) : compte, fiche, adhésion au Noyau et département sont créés en une fois, et un email part. On y retire aussi un accès. Mode d'emploi et réglages : [docs/invitations.md](docs/invitations.md). Les fonctions (Head of…) se donnent ensuite depuis la fiche du membre.
 
 ## Carnet de contacts
 
@@ -110,7 +121,7 @@ Prérequis : Node.js 20.9 ou plus récent, et npm.
    npm install
    ```
 
-2. Créer le fichier `.env.local` à partir du modèle, puis y renseigner les deux valeurs (voir plus bas) :
+2. Créer le fichier `.env.local` à partir du modèle, puis y renseigner les valeurs (voir plus bas) :
 
    ```
    cp .env.example .env.local
@@ -141,10 +152,11 @@ Sous Windows PowerShell, si l'exécution de `npm` est bloquée, utiliser `npm.cm
 |---|---|
 | `NEXT_PUBLIC_SUPABASE_URL` | Adresse du projet Supabase |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Clé publique (« publishable ») du projet |
+| `SUPABASE_SERVICE_ROLE_KEY` | **Clé secrète** du projet, pour les invitations seulement (facultative : sans elle, le reste du site fonctionne) |
 
-Les valeurs se trouvent dans Supabase, sous *Project Settings > API*. Elles sont publiques par nature : la sécurité repose sur les règles de la base de données, pas sur leur confidentialité.
+Les valeurs se trouvent dans Supabase, sous *Project Settings > API*. Les deux premières sont publiques par nature : la sécurité repose sur les règles de la base de données, pas sur leur confidentialité.
 
-La clé secrète de Supabase (`service_role`) n'est pas utilisée par ce projet et ne doit jamais y être ajoutée.
+La clé secrète, elle, donne tous les droits : jamais dans le dépôt, jamais de préfixe `NEXT_PUBLIC_`, jamais dans un message. Elle n'est lue que par `src/lib/supabase/administration.js`, sur le serveur, après vérification du niveau direction (voir [SECURITE.md](SECURITE.md)).
 
 L'adresse publique du site (plan du site, données structurées) n'est pas une variable à définir : Vercel fournit `VERCEL_PROJECT_PRODUCTION_URL` automatiquement.
 
@@ -186,7 +198,7 @@ En résumé :
 - cinq tables pour les inscriptions : `personne`, `saison`, `adhesion`, `centre_interet`, `interet_adhesion` ;
 - une table `article`, et un espace de stockage `articles` pour les images de couverture ;
 - cinq tables pour les événements : `evenement`, `photo_evenement`, `suivi_evenement` (responsable et bilan), `partenaire_evenement` (interne) et `inscription_evenement`, et un espace de stockage `evenements` pour les photos ;
-- une table `acces_admin`, la liste des comptes autorisés à l'espace équipe, fermée à toute lecture directe ;
+- une table `acces_admin`, la liste des comptes autorisés à l'espace équipe, avec `invitation` (en attente) et `acces_retire`, toutes trois fermées à toute lecture directe ;
 - la sécurité au niveau des lignes (RLS) est activée partout : un visiteur ne peut lire que la liste des centres d'intérêt, les articles publiés, les événements publiés et leurs photos validées ; seuls les comptes de l'équipe lisent les inscriptions, et leurs droits d'écriture dépendent de leur niveau ;
 - les inscriptions passent uniquement par les fonctions `inscrire_orbite` et `inscrire_evenement` (et `ajouter_participant` pour l'équipe), l'autorisation par la fonction `mon_niveau`.
 
@@ -209,11 +221,13 @@ Une migration délicate peut avoir son annulation dans `supabase/annulations/` (
 
 ## Déploiement
 
-Le site est déployé sur Vercel à partir de ce dépôt : chaque envoi sur la branche `main` met le site en ligne. Les deux variables d'environnement doivent être définies dans le projet Vercel pour que le site fonctionne.
+Le site est déployé sur Vercel à partir de ce dépôt : chaque envoi sur la branche `main` met le site en ligne. Les variables d'environnement doivent être définies dans le projet Vercel pour que le site fonctionne.
 
 Le code et la base doivent rester alignés : une migration s'applique à Supabase avant l'envoi du code qui en dépend.
 
 ## Documentation
 
 - [docs/modele-de-donnees.md](docs/modele-de-donnees.md) — tables, fonctions, sécurité, décisions.
+- [docs/invitations.md](docs/invitations.md) — inviter un membre du Noyau, retirer un accès, réglages à faire une fois.
+- [docs/sorties.md](docs/sorties.md) — organiser une sortie d'équipe : boîte à idées, fiche, bilan, impression.
 - [docs/evenements.md](docs/evenements.md) — gérer un événement depuis l'espace équipe : création, publication, photos, inscrits, bilan.

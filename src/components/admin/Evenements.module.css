@@ -7,6 +7,8 @@
 /* ---------- Champs absents de Articles.module.css ---------- */
 
 .formulaire input[type="datetime-local"],
+.formulaire input[type="date"],
+.formulaire input[type="time"],
 .formulaire input[type="url"],
 .formulaire input[type="email"],
 .formulaire input[type="tel"],

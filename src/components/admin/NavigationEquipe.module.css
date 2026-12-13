@@ -329,3 +329,11 @@
     display: none;
   }
 }
+
+/* Une page imprimée n'a pas besoin du menu. */
+@media print {
+  .rail,
+  .barreBas {
+    display: none;
+  }
+}

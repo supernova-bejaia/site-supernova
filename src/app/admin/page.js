@@ -6,6 +6,7 @@ import { titrePrincipal } from "@/lib/profil";
 import { lireMonProfil } from "@/services/profil";
 import { obtenirAccueil } from "@/services/accueil";
 import { obtenirTableauDeBord } from "@/services/tableau-de-bord";
+import { listerBilansAFaire } from "@/services/sorties";
 import { dateLongue, horaire, joursAvant, partiesDate } from "@/lib/dates";
 import Icone from "@/components/admin/Icone";
 import Indicateur from "@/components/admin/Indicateur";
@@ -25,7 +26,8 @@ export const metadata = {
 //
 // Peu de choses à l'écran, dans l'ordre où on en a besoin :
 //   1. les actions fréquentes (ajouter un contact, créer un brouillon) ;
-//   2. Head of et plus : ce qui attend une décision ;
+//   2. Head of et plus : ce qui attend une décision ; équipe Membership et
+//      direction : les bilans de sortie qui manquent ;
 //   3. le prochain événement publié et ses inscrits ;
 //   4. mes brouillons ;
 //   5. Head of et plus : les chiffres de l'Orbite.
@@ -49,11 +51,16 @@ async function Accueil() {
   const { supabase, niveau, applicationInstallee } = await verifierAccesAdmin();
   const headOf = niveau >= NIVEAUX.HEAD_OF;
 
-  const [profil, donnees] = await Promise.all([
+  const [profil, donnees, bilans] = await Promise.all([
     lireMonProfil(supabase),
     obtenirAccueil(supabase, { voirATraiter: headOf }).catch((erreur) => {
       console.error("Accueil indisponible :", erreur.message);
       return null;
+    }),
+    // Un simple rappel : s'il ne se charge pas, l'accueil s'affiche sans lui.
+    listerBilansAFaire(supabase).catch((erreur) => {
+      console.error("Bilans de sortie indisponibles :", erreur.message);
+      return [];
     }),
   ]);
 
@@ -90,6 +97,8 @@ async function Accueil() {
           Écrire un article
         </Link>
       </nav>
+
+      {bilans.length > 0 && <BilansAFaire sorties={bilans} />}
 
       {!donnees ? (
         <p className={`${styles.erreur} ${accueil.pleineLargeur}`} role="alert">
@@ -176,6 +185,33 @@ function ATraiter({ elements }) {
           Rien en attente.
         </p>
       )}
+    </section>
+  );
+}
+
+// ---------- Bilans de sortie qui manquent (équipe Membership, direction) ----------
+function BilansAFaire({ sorties }) {
+  return (
+    <section className={`${accueil.bloc} ${accueil.pleineLargeur}`} aria-labelledby="titre-bilans">
+      <h2 id="titre-bilans" className={accueil.titreBloc}>
+        Sorties de l&apos;équipe
+      </h2>
+      <Source>sorties passées depuis deux jours ou plus, dont le bilan est vide</Source>
+      <ul className={`${accueil.carte} ${accueil.liste}`}>
+        {sorties.map((sortie) => (
+          <li key={sortie.id_sortie}>
+            <Link href={`/admin/sorties/${sortie.id_sortie}/bilan`} prefetch={false} className={accueil.ligne}>
+              <span className={accueil.texteLigne}>
+                <span className={accueil.type}>{dateLongue(sortie.date_sortie)}</span>
+                {sortie.titre}
+              </span>
+              <Pastille ton="attention" icone="horloge">
+                Bilan à faire
+              </Pastille>
+            </Link>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

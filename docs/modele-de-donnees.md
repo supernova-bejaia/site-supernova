@@ -40,7 +40,7 @@ Seule porte d'entrée du formulaire public. En une transaction, elle vérifie le
 
 | Élément | Rôle |
 |---|---|
-| `acces_admin` | La liste des comptes de connexion autorisés à l'espace équipe, chacun relié à sa personne (`id_personne`, ajouté le 26/11). RLS activée et aucune règle : la table n'est lisible par personne depuis le site, elle se gère dans Supabase. |
+| `acces_admin` | La liste des comptes de connexion autorisés à l'espace équipe, chacun relié à sa personne (`id_personne`, ajouté le 26/11). RLS activée et aucune règle : la table n'est lisible par personne depuis le site. Elle se remplit par les invitations (voir « Invitations et accès »). |
 | `est_admin()` | Fonction qui répond si le compte connecté a accès à l'espace équipe : depuis le 26/11, « niveau 1 ou plus » (voir plus bas). Elle ne renvoie qu'un oui ou un non. |
 
 Les comptes autorisés peuvent **lire** `personne`, `adhesion`, `interet_adhesion` et `saison`. Ils n'y écrivent rien. Depuis le 26/11, le téléphone et l'email d'une personne ne sont plus lisibles que par la direction, avec `coordonnees_personne()`.
@@ -341,6 +341,75 @@ Migration `20261204140000_audit_securite.sql`, détail et raisons dans [SECURITE
 - **Données piégées** : les noms, prénoms et études envoyés par un formulaire public refusent les caractères de contrôle (saut de ligne, tabulation…) ; les caractères invisibles de mise en forme (retournement du texte, espaces sans largeur) sont retirés (`texte_propre`, fonction interne).
 - **Partenaires d'un événement** : un Head of ou la direction ne modifie ni ne supprime le lien vers un contact du carnet qu'il ne voit pas (contact privé ou restreint d'un autre).
 - **Contact supprimé** : un contact lié comme partenaire peut être supprimé du carnet ; le partenaire reste dans le bilan de l'événement sous le nom « Contact retiré du carnet ».
+
+## Invitations et accès (migration du 12 décembre 2026)
+
+Migration `20261212160000_inviter_membres.sql`. La direction invite un membre depuis la rubrique Équipe ; mode d'emploi dans [invitations.md](invitations.md).
+
+```
+INVITATION     #id_utilisateur [clé primaire], #invite_par [nullable], invite_le
+               -- une ligne par invité qui n'a pas encore choisi son mot de passe
+ACCES_RETIRE   #id_utilisateur [clé primaire], #id_personne (unique), note,
+               #retire_par [nullable], retire_le
+               -- la ligne d'acces_admin, déplacée ici quand un accès est retiré
+```
+
+Les deux tables sont fermées comme `acces_admin` : RLS activée, aucune règle, aucun droit.
+
+| Fonction | Pour qui | Rôle |
+|---|---|---|
+| `inviter_membre(email, prénom, nom, téléphone, établissement, filière, année, département)` | direction | En une opération : trouve ou crée la personne par son email (ne remplit que les cases vides), crée l'adhésion `NOYAU` de la saison active avec son département, ajoute l'accès. Le compte de connexion vient d'être créé par le serveur du site ; un compte déjà utilisé est refusé. |
+| `etat_compte(email)` | direction | L'email peut-il être invité ? `LIBRE`, `COMPTE_SANS_ACCES`, ou l'accès existant. |
+| `acces_personne(personne)` | direction | `PROPRIETAIRE`, `ACTIF`, `EN_ATTENTE`, `RETIRE` ou `AUCUN`. |
+| `compte_jamais_utilise(email)` | direction | Le compte oublié d'un essai interrompu, que le site peut refaire. |
+| `invitations_en_attente()` | direction | Les invités qui ne sont pas encore entrés. |
+| `accepter_invitation()` | l'invité | Son mot de passe est choisi : l'invitation n'est plus en attente. |
+| `retirer_acces(personne)`, `rendre_acces(personne)` | direction | Déplacent la ligne entre `acces_admin` et `acces_retire`. Jamais sur soi-même ni sur le compte propriétaire, ni tant qu'une fonction est en cours. La fiche, l'adhésion et les créations ne changent pas. |
+
+Décisions :
+
+- Une seule adhésion par personne et par saison : celle d'un membre de l'Orbite devient `NOYAU`. Un membre du Noyau qui a déjà un département le garde.
+- Les droits tombent dès que la ligne d'`acces_admin` disparaît (`mon_niveau()` vaut 0) ; le blocage du compte dans Supabase Auth vient en plus.
+
+## Sorties de l'équipe (migration du 12 décembre 2026)
+
+Migration `20261212180000_sorties.sql`. La vie d'équipe, rubrique Sorties ; mode d'emploi dans [sorties.md](sorties.md). Aucun lien avec `evenement`, aucun accès pour les visiteurs.
+
+```
+SORTIE         id_sortie, statut, titre, description, cout_estime,
+               -- Avant
+               date_sortie [nullable], heure_rdv, heure_fin, lieu, reservation,
+               cout_personne, compris, trajet_aller, trajet_retour, plan_b,
+               #id_referent [nullable],
+               -- Après
+               presents, cout_reel, a_marche, a_coince, a_refaire,
+               a_refaire_precision, lien_photos,
+               #cree_par [nullable], #refaite_de [nullable], archivee_le [nullable]
+               -- statut : IDEE, PREVUE, FAITE, ANNULEE
+               -- a_refaire : OUI, NON, OUI_MAIS
+```
+
+| Action | Qui |
+|---|---|
+| Lire | tout le Noyau ayant un accès |
+| Proposer une idée, modifier ou supprimer la sienne | tout le Noyau ayant un accès |
+| Créer et modifier une fiche, planifier, archiver, remplir le bilan | `gere_sorties()` : adhésion Noyau en cours dans le département « Membres », Head of Membres, direction |
+| Supprimer une fiche, ou l'idée d'un autre | direction |
+
+| Fonction | Rôle |
+|---|---|
+| `gere_sorties()` | Le compte connecté organise-t-il les sorties ? |
+| `refaire_sortie(sortie)` | Nouvelle fiche prévue, avec la partie « Avant » d'une sortie faite ou annulée. Sans date ni bilan ; le coût repris est le coût réel s'il est connu ; un référent parti n'est pas repris. |
+| `noms_sorties()` | Noms des auteurs et des référents, y compris ceux qui ont quitté le Noyau. |
+| `verifier_sortie()` (déclencheur) | Changements de statut permis, texte d'une idée réservé à son auteur, référent membre du Noyau, pas de « Faite » avant la date. |
+
+Décisions :
+
+- Une seule table de l'idée au bilan : planifier une idée, c'est changer son statut. Son auteur reste connu.
+- Une idée s'archive, une fiche s'annule ; l'effacement définitif est réservé à la direction.
+- Les droits suivent le **nom** du département « Membres ». S'il est renommé un jour, il faut adapter `gere_sorties()`.
+- « Bilan à faire » n'est pas enregistré : il se déduit de la date et des réponses vides.
+- L'heure de fin peut être plus petite que l'heure de rendez-vous : une sortie finit parfois après minuit.
 
 ## Décisions prises par rapport au MLD d'origine
 

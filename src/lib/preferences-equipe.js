@@ -12,7 +12,7 @@ export const CLE_THEME = "supernova-theme";
 export const CLE_SOURCES = "supernova-sources";
 
 // Exécuté tout de suite, en premier enfant du cadre (voir admin/layout.js).
-// Il marque aussi les pages sans menu (connexion, nouveau mot de passe) :
+// Il marque aussi les pages sans menu (connexion, mot de passe, invitation) :
 // data-connexion. Ainsi, dès le premier affichage, les autres pages
 // réservent la place du menu qui va arriver (Espace.module.css).
-export const SCRIPT_PREFERENCES = `try{var e=document.currentScript.parentNode;var c=location.pathname;if(c.indexOf("/admin/connexion")===0||c.indexOf("/admin/reset-password")===0)e.dataset.connexion="";var s=localStorage;e.dataset.theme=s.getItem("${CLE_THEME}")==="clair"?"clair":"sombre";if(s.getItem("${CLE_SOURCES}")==="1")e.dataset.sources=""}catch(_){}`;
+export const SCRIPT_PREFERENCES = `try{var e=document.currentScript.parentNode;var c=location.pathname;if(c.indexOf("/admin/connexion")===0||c.indexOf("/admin/reset-password")===0||c.indexOf("/admin/invitation")===0)e.dataset.connexion="";var s=localStorage;e.dataset.theme=s.getItem("${CLE_THEME}")==="clair"?"clair":"sombre";if(s.getItem("${CLE_SOURCES}")==="1")e.dataset.sources=""}catch(_){}`;

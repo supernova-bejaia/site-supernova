@@ -6,6 +6,8 @@ import { dateLongue } from "@/lib/dates";
 import { libelleFonction } from "@/lib/profil";
 import { lireMonProfil } from "@/services/profil";
 import { listerDepartements, listerFonctions, listerTitulaires, lireMembre } from "@/services/equipe";
+import { lireAcces } from "@/services/invitations";
+import { RendreAcces, RenvoyerInvitation, RetirerAcces } from "@/components/equipe/Acces";
 import {
   AttribuerFonction,
   ChangerDepartement,
@@ -23,11 +25,19 @@ export const metadata = {
 
 const FORMAT_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+const LIBELLES_ACCES = {
+  PROPRIETAIRE: "Compte propriétaire : son accès ne se retire pas.",
+  ACTIF: "Peut se connecter.",
+  EN_ATTENTE: "Invitation envoyée, en attente de la première connexion.",
+  RETIRE: "Accès retiré : ne peut plus se connecter.",
+  AUCUN: "Pas encore de compte.",
+};
+
 // Fiche d'un membre du Noyau.
 // Tout membre : fonctions en cours et département.
 // Direction : coordonnées (à la demande), changement de département,
-// nomination et retrait des fonctions, historique. Jamais sur sa propre
-// fiche (la base le refuse aussi).
+// nomination et retrait des fonctions, accès à l'espace équipe, historique.
+// Jamais sur sa propre fiche (la base le refuse aussi).
 export default function PageMembre({ params }) {
   return (
     <div className={`conteneur ${pageStyles.page}`}>
@@ -90,6 +100,16 @@ async function FicheMembre({ params }) {
 
   const soiMeme = membre.id_personne === moi;
   const peutAgir = direction && !soiMeme;
+  // Accès à l'espace équipe (direction). Inconnu en cas de panne : la
+  // section n'est alors pas affichée, le reste de la fiche fonctionne.
+  let acces = null;
+  if (peutAgir) {
+    try {
+      acces = await lireAcces(supabase, membre.id_personne);
+    } catch (erreur) {
+      console.error("Lecture d'un accès impossible :", erreur.message);
+    }
+  }
   // Président et Chief Supervisor : seul le compte propriétaire les attribue
   // et les retire ; Head of : la direction.
   const proprietaire = Boolean(profil?.proprietaire);
@@ -190,6 +210,36 @@ async function FicheMembre({ params }) {
             <div className={styles.element}>
               <ModifierFiche idPersonne={membre.id_personne} />
             </div>
+          </div>
+        </section>
+      )}
+
+      {/* ---------- Direction : accès à l'espace équipe ---------- */}
+      {acces && (
+        <section className={styles.bloc} aria-labelledby="titre-acces">
+          <h2 id="titre-acces" className={styles.titreBloc}>
+            Accès à l&apos;espace équipe
+          </h2>
+          <div className={styles.carte}>
+            <div className={styles.element}>
+              <span>{LIBELLES_ACCES[acces]}</span>
+              {acces === "RETIRE" && <RendreAcces idPersonne={membre.id_personne} />}
+              {acces === "AUCUN" && (
+                <Link href="/admin/equipe/inviter" prefetch={false} className="bouton bouton-secondaire">
+                  Inviter, avec l&apos;email de sa fiche
+                </Link>
+              )}
+            </div>
+            {acces === "EN_ATTENTE" && (
+              <div className={styles.element}>
+                <RenvoyerInvitation idPersonne={membre.id_personne} />
+              </div>
+            )}
+            {(acces === "ACTIF" || acces === "EN_ATTENTE") && (
+              <div className={styles.element}>
+                <RetirerAcces idPersonne={membre.id_personne} prenom={membre.prenom} />
+              </div>
+            )}
           </div>
         </section>
       )}

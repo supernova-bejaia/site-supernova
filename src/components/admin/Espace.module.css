@@ -329,3 +329,27 @@
 .espace:not([data-sources]) .sources {
   display: none;
 }
+
+/* ---------- Impression d'une fiche de sortie ----------
+   La feuille A4 (FicheImprimable.module.css) occupe toute la page : ni fond,
+   ni marges, ni place réservée au menu. */
+@media print {
+  .espace:has(:global(.fiche-imprimable)) {
+    display: block;
+    min-height: 0;
+    background: none;
+  }
+
+  .espace:has(:global(.fiche-imprimable))::before {
+    display: none;
+  }
+
+  .espace:has(:global(.fiche-imprimable)) .contenu,
+  .espace:has(:global(.fiche-imprimable)) .contenu > * {
+    display: block;
+    width: auto;
+    max-width: none;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+}
